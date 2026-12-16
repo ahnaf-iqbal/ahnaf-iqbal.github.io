@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" width="800" height="550" role="img" aria-label="Multi-Region R&amp;D Stability Protocol Harmonization animated diagram">
+  <defs>
+    <style>
+      .sans { font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
+      @keyframes sweepX {
+        0%, 100% { transform: translateX(0px); opacity: 0.25; }
+        50% { transform: translateX(430px); opacity: 0.7; }
+      }
+      @keyframes pulseCoral {
+        0%, 100% { opacity: 0.22; transform: scale(1); }
+        50% { opacity: 0.45; transform: scale(1.03); }
+      }
+      @keyframes barGrow1 { 0%, 100% { width: 112px; } 50% { width: 142px; } }
+      @keyframes barGrow2 { 0%, 100% { width: 162px; } 50% { width: 192px; } }
+      @keyframes statusPulse {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+      .sweep { animation: sweepX 6s ease-in-out infinite; }
+      .peak-glow { transform-box: fill-box; transform-origin: center; animation: pulseCoral 3.2s ease-in-out infinite; }
+      .bar1 { animation: barGrow1 4.5s ease-in-out infinite; }
+      .bar2 { animation: barGrow2 4.5s ease-in-out infinite 0.6s; }
+      .dot1 { animation: statusPulse 2.4s ease-in-out infinite; }
+      .dot2 { animation: statusPulse 2.4s ease-in-out infinite 0.6s; }
+      .dot3 { animation: statusPulse 2.4s ease-in-out infinite 1.2s; }
+      @media (prefers-reduced-motion: reduce) {
+        .sweep, .peak-glow, .bar1, .bar2, .dot1, .dot2, .dot3 { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="thermalGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="45%" stop-color="#4C63AC"/>
+      <stop offset="80%" stop-color="#E24E4E"/>
+      <stop offset="100%" stop-color="#C85A3A"/>
+    </linearGradient>
+    <linearGradient id="scanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E24E4E" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#E24E4E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#E24E4E" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#101524" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="550" fill="#F4EFE6"/>
+  <rect x="38" y="34" width="724" height="482" rx="28" fill="#FFFCF7" stroke="#E5DFD3" stroke-width="1.5" filter="url(#softShadow)"/>
+
+  <!-- Header -->
+  <circle cx="72" cy="70" r="5" fill="#E24E4E"/>
+  <text x="88" y="74" class="sans" font-size="11" font-weight="700" letter-spacing="2.1" fill="#6D778A">REGIONAL STABILITY MATRIX · ICH Q1A(R2)</text>
+  <rect x="572" y="56" width="160" height="26" rx="13" fill="#101524"/>
+  <circle cx="590" cy="69" r="3.5" fill="#2D9D78" class="dot1"/>
+  <text x="602" y="73" class="mono" font-size="10.5" font-weight="600" fill="#EDF1F7">4-COUNTRY CLUSTER</text>
+
+  <!-- Thermal Spectrum Ribbon -->
+  <rect x="68" y="102" width="664" height="4" rx="2" fill="url(#thermalGrad)" opacity="0.85"/>
+
+  <!-- 6 Harmonized Thermal Conditions -->
+  <g class="mono" font-size="11" font-weight="600" text-anchor="middle">
+    <text x="242" y="132" fill="#3B82F6">5°C ±1</text>
+    <text x="330" y="132" fill="#4C63AC">25°C RT</text>
+    <text x="418" y="132" fill="#6D778A">37°C</text>
+    <text x="506" y="132" fill="#C85A3A">40°C / 75%</text>
+    <text x="594" y="132" fill="#E24E4E">45°C ★</text>
+    <text x="682" y="132" fill="#101524">50°C</text>
+  </g>
+
+  <!-- Universal 45°C Baseline Column -->
+  <rect x="556" y="142" width="76" height="202" rx="14" fill="#E24E4E" opacity="0.08" stroke="#E24E4E" stroke-width="1.2" stroke-dasharray="4 3" class="peak-glow"/>
+
+  <!-- Animated Scan -->
+  <g class="sweep">
+    <rect x="200" y="142" width="60" height="202" rx="10" fill="url(#scanGrad)"/>
+  </g>
+
+  <!-- Category Rows -->
+  <rect x="68" y="152" width="664" height="54" rx="14" fill="#F8F5EE" stroke="#EAE4D8" stroke-width="1"/>
+  <rect x="82" y="166" width="26" height="26" rx="8" fill="#101524"/>
+  <rect x="89" y="176" width="12" height="6" rx="3" fill="#FFFCF7"/>
+  <text x="118" y="177" class="sans" font-size="12.5" font-weight="700" fill="#101524">Oral Care</text>
+  <text x="118" y="193" class="mono" font-size="9.5" fill="#6D778A">1–12 MO · ISO 11609</text>
+  <circle cx="242" cy="179" r="9" fill="#60A5FA" opacity="0.22"/><circle cx="242" cy="179" r="4.5" fill="#3B82F6"/>
+  <circle cx="330" cy="179" r="9" fill="#4C63AC" opacity="0.22"/><circle cx="330" cy="179" r="4.5" fill="#4C63AC"/>
+  <line x1="410" y1="179" x2="426" y2="179" stroke="#D6D3CC" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="506" cy="179" r="9" fill="#C85A3A" opacity="0.22"/><circle cx="506" cy="179" r="4.5" fill="#C85A3A"/>
+  <circle cx="594" cy="179" r="10" fill="#E24E4E" opacity="0.25"/><circle cx="594" cy="179" r="5" fill="#E24E4E"/>
+  <line x1="674" y1="179" x2="690" y2="179" stroke="#D6D3CC" stroke-width="2" stroke-linecap="round"/>
+
+  <rect x="68" y="216" width="664" height="54" rx="14" fill="#F8F5EE" stroke="#EAE4D8" stroke-width="1"/>
+  <rect x="82" y="230" width="26" height="26" rx="8" fill="#4C63AC"/>
+  <path d="M95 236 C95 236 100 242 100 245 A5 5 0 0 1 90 245 C90 242 95 236 95 236 Z" fill="#FFFCF7"/>
+  <text x="118" y="241" class="sans" font-size="12.5" font-weight="700" fill="#101524">Skin Liquids</text>
+  <text x="118" y="257" class="mono" font-size="9.5" fill="#6D778A">1–12 WK · THERMAL CYCLE</text>
+  <circle cx="242" cy="243" r="9" fill="#60A5FA" opacity="0.22"/><circle cx="242" cy="243" r="4.5" fill="#3B82F6"/>
+  <circle cx="330" cy="243" r="9" fill="#4C63AC" opacity="0.22"/><circle cx="330" cy="243" r="4.5" fill="#4C63AC"/>
+  <circle cx="418" cy="243" r="9" fill="#6D778A" opacity="0.22"/><circle cx="418" cy="243" r="4.5" fill="#101524"/>
+  <line x1="498" y1="243" x2="514" y2="243" stroke="#D6D3CC" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="594" cy="243" r="10" fill="#E24E4E" opacity="0.25"/><circle cx="594" cy="243" r="5" fill="#E24E4E"/>
+  <circle cx="682" cy="243" r="9" fill="#101524" opacity="0.16"/><circle cx="682" cy="243" r="4.5" fill="#101524"/>
+
+  <rect x="68" y="280" width="664" height="54" rx="14" fill="#F8F5EE" stroke="#EAE4D8" stroke-width="1"/>
+  <rect x="82" y="294" width="26" height="26" rx="8" fill="#C85A3A"/>
+  <rect x="88" y="302" width="14" height="10" rx="5" fill="#FFFCF7"/>
+  <text x="118" y="305" class="sans" font-size="12.5" font-weight="700" fill="#101524">Toilet Soap</text>
+  <text x="118" y="321" class="mono" font-size="9.5" fill="#6D778A">15D–3M · PHOTOSTABILITY</text>
+  <circle cx="242" cy="307" r="9" fill="#60A5FA" opacity="0.22"/><circle cx="242" cy="307" r="4.5" fill="#3B82F6"/>
+  <circle cx="330" cy="307" r="9" fill="#4C63AC" opacity="0.22"/><circle cx="330" cy="307" r="4.5" fill="#4C63AC"/>
+  <line x1="410" y1="307" x2="426" y2="307" stroke="#D6D3CC" stroke-width="2" stroke-linecap="round"/>
+  <line x1="498" y1="307" x2="514" y2="307" stroke="#D6D3CC" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="594" cy="307" r="10" fill="#E24E4E" opacity="0.25"/><circle cx="594" cy="307" r="5" fill="#E24E4E"/>
+  <line x1="674" y1="307" x2="690" y2="307" stroke="#D6D3CC" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Bottom Two NDA-Safe Insight Cards -->
+  <rect x="68" y="360" width="322" height="128" rx="18" fill="#101524"/>
+  <text x="90" y="388" class="mono" font-size="10" font-weight="600" letter-spacing="1.6" fill="#929CB4">4-TIER STAGE-GATE GOVERNANCE</text>
+  <g transform="translate(90, 405)">
+    <rect x="0" y="0" width="132" height="28" rx="8" fill="#1A2236"/>
+    <circle cx="14" cy="14" r="4" fill="#60A5FA" class="dot1"/>
+    <text x="26" y="18" class="mono" font-size="10" fill="#EDF1F7">T1–T2 · 12-WK GATE</text>
+
+    <rect x="142" y="0" width="136" height="28" rx="8" fill="#1A2236"/>
+    <circle cx="155" cy="14" r="3.5" fill="#E24E4E" class="dot2"/>
+    <text x="165" y="17.5" class="mono" font-size="8.8" fill="#EDF1F7">T4 · 8-WK FAST TRACK</text>
+
+    <rect x="0" y="38" width="278" height="28" rx="8" fill="#1A2236"/>
+    <circle cx="14" cy="52" r="4" fill="#2D9D78" class="dot3"/>
+    <text x="26" y="56" class="mono" font-size="10" fill="#EDF1F7">10 HARMONIZED TESTING PARAMETERS</text>
+  </g>
+
+  <rect x="408" y="360" width="324" height="128" rx="18" fill="#F8F5EE" stroke="#E5DFD3" stroke-width="1.2"/>
+  <text x="430" y="388" class="mono" font-size="10" font-weight="700" letter-spacing="1.5" fill="#6D778A">CAPACITY OPTIMIZATIONS</text>
+
+  <text x="430" y="414" class="sans" font-size="11.5" font-weight="700" fill="#101524">4°C + 5°C Cool-Chamber Consolidation</text>
+  <rect x="430" y="422" width="276" height="8" rx="4" fill="#E6E0D4"/>
+  <rect x="430" y="422" width="126" height="8" rx="4" fill="#3B82F6" class="bar1"/>
+
+  <text x="430" y="454" class="sans" font-size="11.5" font-weight="700" fill="#101524">45°C Universal Accelerated Baseline</text>
+  <rect x="430" y="462" width="276" height="8" rx="4" fill="#E6E0D4"/>
+  <rect x="430" y="462" width="176" height="8" rx="4" fill="#E24E4E" class="bar2"/>
+</svg>

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" width="800" height="550" role="img" aria-label="Cross-Regional Retail Shelf Audit and Market Intelligence animated diagram">
+  <defs>
+    <style>
+      .sans { font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
+      @keyframes pinPulse {
+        0% { transform: scale(0.75); opacity: 0.9; }
+        100% { transform: scale(1.9); opacity: 0; }
+      }
+      @keyframes barShiftA { 0%, 100% { width: 148px; } 50% { width: 176px; } }
+      @keyframes barShiftB { 0%, 100% { width: 112px; } 50% { width: 138px; } }
+      @keyframes barShiftC { 0%, 100% { width: 184px; } 50% { width: 204px; } }
+      @keyframes scanShelf {
+        0%, 100% { transform: translateY(0px); opacity: 0.25; }
+        50% { transform: translateY(188px); opacity: 0.7; }
+      }
+      .pin1 { transform-box: fill-box; transform-origin: center; animation: pinPulse 2.6s ease-out infinite 0.0s; }
+      .pin2 { transform-box: fill-box; transform-origin: center; animation: pinPulse 2.6s ease-out infinite 0.9s; }
+      .pin3 { transform-box: fill-box; transform-origin: center; animation: pinPulse 2.6s ease-out infinite 1.8s; }
+      .bA { animation: barShiftA 4.4s ease-in-out infinite; }
+      .bB { animation: barShiftB 4.4s ease-in-out infinite 0.4s; }
+      .bC { animation: barShiftC 4.4s ease-in-out infinite 0.8s; }
+      .shelf-scan { animation: scanShelf 5.0s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .pin1, .pin2, .pin3, .bA, .bB, .bC, .shelf-scan { animation: none !important; }
+      }
+    </style>
+    <filter id="cardShadow4" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#101524" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="550" fill="#F4EFE6"/>
+  <rect x="38" y="34" width="724" height="482" rx="28" fill="#FFFCF7" stroke="#E5DFD3" stroke-width="1.5" filter="url(#cardShadow4)"/>
+
+  <!-- Header -->
+  <circle cx="72" cy="70" r="5" fill="#E24E4E"/>
+  <text x="88" y="74" class="sans" font-size="11" font-weight="700" letter-spacing="2.1" fill="#6D778A">PTAB RETAIL AUDIT · FIELD INSIGHTS PIPELINE</text>
+  <rect x="602" y="56" width="130" height="26" rx="13" fill="#101524"/>
+  <text x="667" y="73" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#EDF1F7">4-COUNTRY AUDIT</text>
+
+  <!-- LEFT MODULE: Interactive Retail Shelf Audit -->
+  <rect x="68" y="106" width="320" height="380" rx="22" fill="#101524"/>
+  <rect x="188" y="122" width="80" height="6" rx="3" fill="#283044"/>
+  <text x="92" y="156" class="mono" font-size="10" font-weight="700" letter-spacing="1.4" fill="#929CB4">MT &amp; GT SHELF AUDIT · 3 CATEGORIES</text>
+
+  <g transform="translate(92, 174)">
+    <rect x="0" y="56" width="272" height="5" rx="2.5" fill="#334155"/>
+    <rect x="14" y="16" width="26" height="38" rx="5" fill="#28334A"/>
+    <rect x="48" y="8" width="30" height="46" rx="6" fill="#4C63AC"/>
+    <rect x="86" y="20" width="42" height="34" rx="6" fill="#28334A"/>
+    <rect x="138" y="10" width="28" height="44" rx="6" fill="#334155"/>
+    <rect x="176" y="18" width="34" height="36" rx="6" fill="#28334A"/>
+    <rect x="218" y="12" width="38" height="42" rx="6" fill="#4C63AC" opacity="0.65"/>
+
+    <rect x="0" y="136" width="272" height="5" rx="2.5" fill="#334155"/>
+    <rect x="14" y="96" width="46" height="38" rx="8" fill="#28334A"/>
+    <rect x="70" y="88" width="48" height="46" rx="8" fill="#334155"/>
+    <rect x="128" y="94" width="54" height="40" rx="8" fill="#E24E4E" opacity="0.28" stroke="#E24E4E" stroke-width="1.4"/>
+    <rect x="192" y="96" width="64" height="38" rx="8" fill="#28334A"/>
+
+    <rect x="0" y="216" width="272" height="5" rx="2.5" fill="#334155"/>
+    <rect x="14" y="182" width="62" height="32" rx="6" fill="#334155"/>
+    <rect x="86" y="176" width="56" height="38" rx="6" fill="#28334A"/>
+    <rect x="152" y="180" width="52" height="34" rx="6" fill="#4C63AC" opacity="0.55"/>
+    <rect x="214" y="176" width="44" height="38" rx="6" fill="#28334A"/>
+
+    <line x1="0" y1="14" x2="272" y2="14" stroke="#E24E4E" stroke-width="1.5" class="shelf-scan"/>
+
+    <g transform="translate(63, 30)">
+      <circle r="14" fill="none" stroke="#E24E4E" stroke-width="2" class="pin1"/>
+      <circle r="5" fill="#E24E4E"/>
+    </g>
+    <g transform="translate(155, 114)">
+      <circle r="14" fill="none" stroke="#E24E4E" stroke-width="2" class="pin2"/>
+      <circle r="5" fill="#E24E4E"/>
+    </g>
+    <g transform="translate(178, 196)">
+      <circle r="14" fill="none" stroke="#2D9D78" stroke-width="2" class="pin3"/>
+      <circle r="5" fill="#2D9D78"/>
+    </g>
+  </g>
+
+  <rect x="92" y="424" width="272" height="38" rx="12" fill="#1A2236"/>
+  <circle cx="110" cy="443" r="4" fill="#2D9D78"/>
+  <text x="122" y="447" class="mono" font-size="9.5" fill="#EDF1F7">MS FORMS · SHAREPOINT · EXCEL</text>
+
+  <!-- TOP-RIGHT MODULE: Retail & Packaging Benchmarks -->
+  <rect x="408" y="106" width="324" height="184" rx="22" fill="#F8F5EE" stroke="#E5DFD3" stroke-width="1.2"/>
+  <text x="432" y="136" class="mono" font-size="10" font-weight="700" letter-spacing="1.4" fill="#6D778A">PACKAGING &amp; CLAIM BENCHMARK</text>
+  <text x="432" y="156" class="sans" font-size="13" font-weight="700" fill="#101524">Shelf Attention &amp; Claim Clarity</text>
+
+  <g transform="translate(432, 174)">
+    <text x="0" y="11" class="mono" font-size="9.5" fill="#6D778A">FRONT-OF-PACK CLARITY</text>
+    <rect x="0" y="18" width="276" height="10" rx="5" fill="#E6E0D4"/>
+    <rect x="0" y="18" width="160" height="10" rx="5" fill="#E24E4E" class="bA"/>
+
+    <text x="0" y="48" class="mono" font-size="9.5" fill="#6D778A">STACKING LEGIBILITY</text>
+    <rect x="0" y="55" width="276" height="10" rx="5" fill="#E6E0D4"/>
+    <rect x="0" y="55" width="124" height="10" rx="5" fill="#4C63AC" class="bB"/>
+
+    <text x="0" y="85" class="mono" font-size="9.5" fill="#6D778A">PREMIUM &amp; MINI-PACK CUES</text>
+    <rect x="0" y="92" width="276" height="10" rx="5" fill="#E6E0D4"/>
+    <rect x="0" y="92" width="194" height="10" rx="5" fill="#101524" class="bC"/>
+  </g>
+
+  <!-- BOTTOM-RIGHT MODULE: Fieldwork & Research Scope -->
+  <rect x="408" y="306" width="324" height="180" rx="22" fill="#F8F5EE" stroke="#E5DFD3" stroke-width="1.2"/>
+  <text x="432" y="336" class="mono" font-size="10" font-weight="700" letter-spacing="1.4" fill="#6D778A">FIELDWORK &amp; RESEARCH OUTPUTS</text>
+
+  <g transform="translate(432, 352)">
+    <rect x="0" y="0" width="276" height="34" rx="10" fill="#FFFFFF" stroke="#E5DFD3"/>
+    <circle cx="18" cy="17" r="5" fill="#2D9D78"/>
+    <text x="32" y="21" class="sans" font-size="11" font-weight="700" fill="#101524">Dhaka &amp; Munshiganj Store Audits</text>
+    <text x="262" y="21" class="mono" font-size="9" font-weight="700" text-anchor="end" fill="#6D778A">MT/GT</text>
+
+    <rect x="0" y="42" width="276" height="34" rx="10" fill="#FFFFFF" stroke="#E5DFD3"/>
+    <circle cx="18" cy="59" r="5" fill="#4C63AC"/>
+    <text x="32" y="63" class="sans" font-size="11" font-weight="700" fill="#101524">10-SKU Mini vs. Standard Audit</text>
+    <text x="262" y="63" class="mono" font-size="9" font-weight="700" text-anchor="end" fill="#6D778A">MAPPED</text>
+
+    <rect x="0" y="84" width="276" height="34" rx="10" fill="#FFFFFF" stroke="#E5DFD3"/>
+    <circle cx="18" cy="101" r="5" fill="#E24E4E"/>
+    <text x="32" y="105" class="sans" font-size="11" font-weight="700" fill="#101524">Scientific Claims Literature Index</text>
+    <text x="262" y="105" class="mono" font-size="9" font-weight="700" text-anchor="end" fill="#6D778A">CITED</text>
+  </g>
+</svg>

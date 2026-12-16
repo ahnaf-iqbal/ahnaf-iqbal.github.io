@@ -1,0 +1,1304 @@
+/**
+ * Client-side animations for static-export compatibility:
+ * 1. Hero per-character vertical mask-slide changing text
+ * 2. About 3D rotating 4-photo orbit carousel
+ * 3. Projects scroll-driven sticky stacking deck recession
+ */
+(function () {
+  const prefersReduced =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function initRotatingText() {
+    document.querySelectorAll("[data-rotating-text]").forEach((root) => {
+      if (root.dataset.bound === "1") return;
+      root.dataset.bound = "1";
+
+      const phrases = Array.from(root.querySelectorAll(".rot-phrase"));
+      if (phrases.length < 2) return;
+
+      const indicatorWrap = root.closest("section")?.querySelector("[data-rot-indicator]");
+      const counterEl = indicatorWrap?.querySelector("[data-rot-counter]");
+      const dashes = indicatorWrap
+        ? Array.from(indicatorWrap.querySelectorAll("[data-rot-dash]"))
+        : [];
+
+      let current = 0;
+
+      const renderState = (activeIdx, exitingIdx) => {
+        phrases.forEach((p, idx) => {
+          p.classList.remove("is-active", "is-exiting");
+          if (idx === activeIdx) p.classList.add("is-active");
+          else if (idx === exitingIdx) p.classList.add("is-exiting");
+        });
+        if (counterEl) {
+          counterEl.textContent = String(activeIdx + 1).padStart(2, "0");
+        }
+        dashes.forEach((d, idx) => {
+          d.classList.toggle("is-active", idx === activeIdx);
+        });
+      };
+
+      renderState(0, -1);
+      if (prefersReduced) return;
+
+      setInterval(() => {
+        const prev = current;
+        current = (current + 1) % phrases.length;
+        renderState(current, prev);
+      }, 3200);
+    });
+  }
+
+  function initPhotoOrbit() {
+    document.querySelectorAll("[data-photo-orbit]").forEach((stage) => {
+      if (stage.dataset.bound === "1") return;
+      stage.dataset.bound = "1";
+
+      const cards = Array.from(stage.querySelectorAll(".photo-orbit-card"));
+      if (cards.length < 2) return;
+
+      const wrap = stage.closest("[data-orbit-wrap]") || stage.parentElement;
+      const counterEl = wrap?.querySelector("[data-orbit-counter]");
+      const captionEl = wrap?.querySelector("[data-orbit-caption]");
+
+      let step = 0;
+      let paused = false;
+
+      const applySlots = () => {
+        const n = cards.length;
+        cards.forEach((card, idx) => {
+          const rel = (idx - step + n) % n;
+          let slot = 2;
+          if (rel === 0) slot = 0;
+          else if (rel === 1) slot = 3;
+          else if (rel === n - 1) slot = 1;
+          card.setAttribute("data-slot", String(slot));
+        });
+        const activeCard = cards[step];
+        if (counterEl && activeCard) {
+          counterEl.textContent = `${String(step + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+        }
+        if (captionEl && activeCard) {
+          captionEl.textContent = activeCard.getAttribute("data-title") || "";
+        }
+      };
+
+      applySlots();
+
+      stage.addEventListener("click", () => {
+        step = (step + 1) % cards.length;
+        applySlots();
+      });
+
+      if (!prefersReduced) {
+        stage.addEventListener("mouseenter", () => {
+          paused = true;
+        });
+        stage.addEventListener("mouseleave", () => {
+          paused = false;
+        });
+        setInterval(() => {
+          if (!paused) {
+            step = (step + 1) % cards.length;
+            applySlots();
+          }
+        }, 2500);
+      }
+    });
+  }
+
+  function initStickyDeck() {
+    document.querySelectorAll("[data-sticky-deck]").forEach((deck) => {
+      if (deck.dataset.bound === "1") return;
+      deck.dataset.bound = "1";
+
+      const section = deck.closest("section") || document;
+      const pills = Array.from(section.querySelectorAll(".jump-pill"));
+      const toggleBtn = section.querySelector('[data-proj-toggle="1"]');
+      const toggleLabel = section.querySelector('[data-proj-toggle-label="1"]');
+      const extraCards = Array.from(deck.querySelectorAll('[data-proj-extra="1"]'));
+      let isExpanded = false;
+      let rafId = null;
+
+      const scheduleUpdate = () => {
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(updateDeck);
+        }
+      };
+
+      const setExpanded = (expand) => {
+        isExpanded = Boolean(expand);
+        extraCards.forEach((c) => c.classList.toggle("is-collapsed", !isExpanded));
+        if (toggleBtn) {
+          toggleBtn.classList.toggle("is-expanded", isExpanded);
+          toggleBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+        }
+        if (toggleLabel) {
+          toggleLabel.textContent = isExpanded ? "Show fewer projects" : "See more projects";
+        }
+        window.requestAnimationFrame(() => {
+          window.dispatchEvent(new Event("resize"));
+          scheduleUpdate();
+        });
+      };
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          const nextExpanded = !isExpanded;
+          const btnTopBefore = toggleBtn.getBoundingClientRect().top;
+          setExpanded(nextExpanded);
+          if (!nextExpanded) {
+            const btnTopAfter = toggleBtn.getBoundingClientRect().top;
+            const delta = btnTopAfter - btnTopBefore;
+            if (Math.abs(delta) > 1) {
+              window.scrollTo({
+                top: Math.max(0, window.scrollY + delta),
+                behavior: "instant",
+              });
+            }
+            updateDeck();
+          }
+        });
+      }
+
+      const updateDeck = () => {
+        rafId = null;
+        const cards = Array.from(deck.querySelectorAll("[data-sticky-card]:not(.is-collapsed)"));
+        if (!cards.length) return;
+
+        const isDesktop = window.innerWidth >= 768 && !prefersReduced;
+        const isLight = Boolean(document.querySelector(".canvas-light"));
+        let activeIdx = 0;
+
+        if (!isDesktop) {
+          cards.forEach((card) => {
+            card.style.transform = "";
+            card.style.filter = "";
+          });
+          return;
+        }
+
+        const rects = cards.map((card) => card.getBoundingClientRect());
+        cards.forEach((card, i) => {
+          const stickyTop = 84 + i * 8;
+          if (rects[i].top <= stickyTop + 48) {
+            activeIdx = i;
+          }
+
+          let depth = 0;
+          for (let j = i + 1; j < cards.length; j += 1) {
+            const nextStickyTop = 84 + j * 8;
+            const approachStart = nextStickyTop + 260;
+            const progress = Math.min(
+              1,
+              Math.max(0, (approachStart - rects[j].top) / 260)
+            );
+            depth += progress;
+          }
+
+          depth = Math.min(depth, 3);
+          const scale = Math.max(0.84, 1 - depth * 0.055);
+          const brightness = isLight
+            ? Math.max(0.86, 1 - depth * 0.055)
+            : Math.max(0.52, 1 - depth * 0.22);
+
+          card.style.transform = `scale(${scale.toFixed(4)})`;
+          card.style.filter = `brightness(${brightness.toFixed(3)})`;
+        });
+
+        pills.forEach((pill, idx) => {
+          const active = idx === activeIdx;
+          pill.classList.toggle("is-active", active);
+          const accent = pill.getAttribute("data-pill-accent");
+          if (active && accent) {
+            pill.style.borderColor = accent;
+            pill.style.color = accent;
+            pill.style.backgroundColor = `${accent}16`;
+          } else {
+            pill.style.borderColor = "";
+            pill.style.color = "";
+            pill.style.backgroundColor = "";
+          }
+        });
+      };
+
+      // Handle jump-pill clicks reliably even when sticky cards are pinned or collapsed
+      pills.forEach((pill, idx) => {
+        pill.addEventListener("click", (e) => {
+          const allCards = Array.from(deck.querySelectorAll("[data-sticky-card]"));
+          const target = allCards[idx];
+          if (!target) return;
+          e.preventDefault();
+
+          const needsExpand = target.classList.contains("is-collapsed");
+          if (needsExpand) {
+            setExpanded(true);
+          }
+
+          const doScroll = () => {
+            const deckRect = deck.getBoundingClientRect();
+            const deckTopDoc = window.scrollY + deckRect.top;
+            let naturalTop = deckTopDoc;
+            const gap = window.innerWidth >= 768 ? 140 : 20;
+            for (let k = 0; k < idx; k += 1) {
+              naturalTop += allCards[k].offsetHeight + gap;
+            }
+            const stickyOffset = window.innerWidth >= 768 ? 84 + idx * 8 : 88;
+            window.scrollTo({
+              top: Math.max(0, naturalTop - stickyOffset),
+              behavior: prefersReduced ? "auto" : "smooth",
+            });
+          };
+
+          if (needsExpand) {
+            window.requestAnimationFrame(() => window.requestAnimationFrame(doScroll));
+          } else {
+            doScroll();
+          }
+        });
+      });
+
+      // Auto-expand if user arrives directly via #project-09..#project-11 hash
+      const checkProjectHash = () => {
+        const h = window.location.hash;
+        if (h === "#project-09" || h === "#project-10" || h === "#project-11") {
+          setExpanded(true);
+        }
+      };
+      checkProjectHash();
+      window.addEventListener("hashchange", checkProjectHash);
+
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate, { passive: true });
+      scheduleUpdate();
+    });
+  }
+
+  function initExtracurricularHighlight() {
+    document.querySelectorAll('[data-ec-section="1"]').forEach((section) => {
+      if (section.dataset.ecReady === "1") return;
+      section.dataset.ecReady = "1";
+
+      const previewBox = section.querySelector('[data-ec-preview-box="1"]');
+      const previewImg = section.querySelector('[data-ec-preview-img="1"]');
+      const previewTitle = section.querySelector('[data-ec-preview-title="1"]');
+      const previewCaption = section.querySelector('[data-ec-preview-caption="1"]');
+      const slidePrev = section.querySelector('[data-ec-slide-prev="1"]');
+      const slideNext = section.querySelector('[data-ec-slide-next="1"]');
+      const slideCounter = section.querySelector('[data-ec-slide-counter="1"]');
+      const slideControls = section.querySelector('[data-ec-slide-controls="1"]');
+      const cards = Array.from(section.querySelectorAll("[data-ec-card]"));
+      const rows = Array.from(section.querySelectorAll("[data-ec-row]"));
+      const tabs = Array.from(section.querySelectorAll("[data-ec-tab]"));
+      const slideEls = Array.from(section.querySelectorAll('[data-ec-slide="1"]'));
+      if (!previewImg || !previewTitle || !cards.length) return;
+
+      // Group slides by role index
+      const roleSlides = {};
+      slideEls.forEach((el) => {
+        const rIdx = Number(el.getAttribute("data-ec-role-idx") || "0");
+        if (!roleSlides[rIdx]) roleSlides[rIdx] = [];
+        roleSlides[rIdx].push({
+          src: el.getAttribute("data-src") || "",
+          title: el.getAttribute("data-title") || "",
+          caption: el.getAttribute("data-caption") || "",
+        });
+      });
+
+      let activeRole = 0;
+      let activeSlide = 0;
+      let paused = false;
+
+      const renderSlide = () => {
+        const slides = roleSlides[activeRole] || [];
+        if (!slides.length) return;
+        activeSlide = (activeSlide + slides.length) % slides.length;
+        const s = slides[activeSlide];
+        if (s.src && previewImg.getAttribute("src") !== s.src) {
+          previewImg.setAttribute("src", s.src);
+        }
+        previewImg.setAttribute("alt", s.title || "");
+        previewImg.setAttribute("data-cert-src", s.src || "");
+        previewImg.setAttribute("data-cert-title", s.title || "");
+        previewImg.setAttribute("data-cert-issuer", s.caption || "");
+        if (previewTitle) previewTitle.textContent = s.title || "";
+        if (previewCaption) previewCaption.textContent = s.caption || "";
+        if (slideCounter) slideCounter.textContent = `${activeSlide + 1} / ${slides.length}`;
+      };
+
+      const setActive = (idx) => {
+        const card = cards[idx];
+        if (!card) return;
+        const changedRole = activeRole !== idx;
+        activeRole = idx;
+        if (changedRole) activeSlide = 0;
+        cards.forEach((c, i) => c.classList.toggle("is-active", i === idx));
+        rows.forEach((r, i) => r.classList.toggle("is-active", i === idx));
+        tabs.forEach((t, i) => t.classList.toggle("is-active", i === idx));
+        renderSlide();
+      };
+
+      const totalRoles = cards.length;
+
+      const stepSlide = (delta) => {
+        const slides = roleSlides[activeRole] || [];
+        if (!slides.length) return;
+        const nextSlide = activeSlide + delta;
+        if (nextSlide >= slides.length) {
+          // Finished all photos in current role -> advance to next role (wrapping cleanly)
+          const nextRole = (activeRole + 1) % totalRoles;
+          activeRole = nextRole;
+          activeSlide = 0;
+          cards.forEach((c, i) => c.classList.toggle("is-active", i === activeRole));
+          rows.forEach((r, i) => r.classList.toggle("is-active", i === activeRole));
+          tabs.forEach((t, i) => t.classList.toggle("is-active", i === activeRole));
+          renderSlide();
+        } else if (nextSlide < 0) {
+          // Stepped back before first photo -> jump to last photo of previous role
+          const prevRole = (activeRole - 1 + totalRoles) % totalRoles;
+          const prevSlides = roleSlides[prevRole] || [];
+          activeRole = prevRole;
+          activeSlide = Math.max(0, prevSlides.length - 1);
+          cards.forEach((c, i) => c.classList.toggle("is-active", i === activeRole));
+          rows.forEach((r, i) => r.classList.toggle("is-active", i === activeRole));
+          tabs.forEach((t, i) => t.classList.toggle("is-active", i === activeRole));
+          renderSlide();
+        } else {
+          activeSlide = nextSlide;
+          renderSlide();
+        }
+      };
+
+      if (slidePrev) {
+        slidePrev.addEventListener("click", (e) => {
+          e.stopPropagation();
+          stepSlide(-1);
+        });
+      }
+      if (slideNext) {
+        slideNext.addEventListener("click", (e) => {
+          e.stopPropagation();
+          stepSlide(1);
+        });
+      }
+
+      cards.forEach((card, idx) => {
+        card.addEventListener("mouseenter", () => {
+          paused = true;
+          setActive(idx);
+        });
+        card.addEventListener("mouseleave", () => {
+          paused = false;
+        });
+        card.addEventListener("click", () => setActive(idx));
+      });
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => setActive(idx));
+      });
+
+      if (previewBox) {
+        previewBox.addEventListener("mouseenter", () => { paused = true; });
+        previewBox.addEventListener("mouseleave", () => { paused = false; });
+      }
+
+      if (!prefersReduced) {
+        window.setInterval(() => {
+          if (!paused) {
+            stepSlide(1);
+          }
+        }, 3800);
+      }
+
+      const toggleBtn = section.querySelector('[data-ec-toggle="1"]');
+      const toggleLabel = section.querySelector('[data-ec-toggle-label="1"]');
+      const toggleHint = section.querySelector('[data-ec-toggle-hint="1"]');
+      const extraRows = Array.from(section.querySelectorAll('[data-ec-extra="1"]'));
+
+      if (toggleBtn && extraRows.length) {
+        let expanded = false;
+        toggleBtn.addEventListener("click", () => {
+          expanded = !expanded;
+          extraRows.forEach((row) => row.classList.toggle("is-collapsed", !expanded));
+          toggleBtn.classList.toggle("is-expanded", expanded);
+          toggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+          if (toggleLabel) {
+            toggleLabel.textContent = expanded
+              ? "Show less"
+              : `Show more (+${extraRows.length} older roles)`;
+          }
+          if (toggleHint) {
+            toggleHint.style.display = expanded ? "none" : "block";
+          }
+        });
+      }
+
+      setActive(0);
+    });
+  }
+
+  function initEducationToggle() {
+    document.querySelectorAll('[data-edu-section="1"]').forEach((section) => {
+      if (section.dataset.eduReady === "1") return;
+      section.dataset.eduReady = "1";
+
+      const toggleBtn = section.querySelector('[data-edu-toggle="1"]');
+      const toggleLabel = section.querySelector('[data-edu-toggle-label="1"]');
+      const toggleHint = section.querySelector('[data-edu-toggle-hint="1"]');
+      const extraRow = section.querySelector('[data-edu-extra="1"]');
+      if (!toggleBtn || !extraRow) return;
+
+      let expanded = false;
+      toggleBtn.addEventListener("click", () => {
+        expanded = !expanded;
+        extraRow.classList.toggle("is-collapsed", !expanded);
+        toggleBtn.classList.toggle("is-expanded", expanded);
+        toggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+        if (toggleLabel) {
+          toggleLabel.textContent = expanded
+            ? "Show less"
+            : "Show earlier milestones (JSC & PSC)";
+        }
+        if (toggleHint) {
+          toggleHint.style.display = expanded ? "none" : "block";
+        }
+      });
+    });
+  }
+
+  function initCertifications() {
+    document.querySelectorAll('[data-cert-section="1"]').forEach((section) => {
+      if (section.dataset.certReady === "1") return;
+      section.dataset.certReady = "1";
+
+      const tabs = Array.from(section.querySelectorAll("[data-cert-tab]"));
+      const cards = Array.from(section.querySelectorAll("[data-cert-cat]"));
+
+      const setCategory = (catId) => {
+        tabs.forEach((tab) => {
+          const active = tab.getAttribute("data-cert-tab") === catId;
+          tab.classList.toggle("is-active", active);
+          tab.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        cards.forEach((card) => {
+          const match = card.getAttribute("data-cert-cat") === catId;
+          card.classList.toggle("is-collapsed", !match);
+        });
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const catId = tab.getAttribute("data-cert-tab");
+          if (catId) setCategory(catId);
+        });
+      });
+
+      const lightbox = section.querySelector('[data-cert-lightbox="1"]');
+      const modalImg = section.querySelector('[data-cert-modal-img="1"]');
+      const modalTitle = section.querySelector('[data-cert-modal-title="1"]');
+      const modalIssuer = section.querySelector('[data-cert-modal-issuer="1"]');
+      const closeBtn = section.querySelector('[data-cert-modal-close="1"]');
+      if (!lightbox || !modalImg) return;
+
+      const openModal = (trigger) => {
+        const src = trigger.getAttribute("data-cert-src") || "";
+        const title = trigger.getAttribute("data-cert-title") || "";
+        const issuer = trigger.getAttribute("data-cert-issuer") || "";
+        modalImg.setAttribute("src", src);
+        modalImg.setAttribute("alt", title);
+        if (modalTitle) modalTitle.textContent = title;
+        if (modalIssuer) modalIssuer.textContent = issuer;
+        lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      };
+
+      const closeModal = () => {
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      };
+
+      // Bind every trigger across the entire page (Experience + Certifications)
+      document.querySelectorAll('[data-cert-trigger="1"]').forEach((trigger) => {
+        if (trigger.dataset.certTriggerReady === "1") return;
+        trigger.dataset.certTriggerReady = "1";
+        trigger.addEventListener("click", () => openModal(trigger));
+        trigger.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openModal(trigger);
+          }
+        });
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener("click", closeModal);
+      }
+
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox.classList.contains("is-open")) {
+          closeModal();
+        }
+      });
+    });
+  }
+
+  function initPhotographyCarousel() {
+    document.querySelectorAll('[data-pg-carousel="1"]').forEach((box) => {
+      if (box.dataset.pgReady === "1") return;
+      box.dataset.pgReady = "1";
+
+      const img = box.querySelector('[data-pg-img="1"]');
+      const titleEl = box.querySelector('[data-pg-title="1"]');
+      const capEl = box.querySelector('[data-pg-caption="1"]');
+      const counterEl = box.querySelector('[data-pg-counter="1"]');
+      const prevBtn = box.querySelector('[data-pg-prev="1"]');
+      const nextBtn = box.querySelector('[data-pg-next="1"]');
+      const dots = Array.from(box.querySelectorAll("[data-pg-dot]"));
+      const items = Array.from(box.querySelectorAll("[data-pg-item]")).map((el) => ({
+        src: el.getAttribute("data-src") || "",
+        title: el.getAttribute("data-title") || "",
+        caption: el.getAttribute("data-caption") || "",
+      }));
+      if (!img || !items.length) return;
+
+      let cur = 0;
+      let paused = false;
+
+      const show = (nextIdx) => {
+        cur = (nextIdx + items.length) % items.length;
+        const it = items[cur];
+        img.setAttribute("src", it.src);
+        img.setAttribute("alt", it.title);
+        img.setAttribute("data-cert-src", it.src);
+        img.setAttribute("data-cert-title", it.title);
+        img.setAttribute("data-cert-issuer", it.caption);
+        if (titleEl) titleEl.textContent = it.title;
+        if (capEl) capEl.textContent = it.caption;
+        if (counterEl) {
+          counterEl.textContent = `${String(cur + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
+        }
+        dots.forEach((d, i) => d.classList.toggle("is-active", i === cur));
+      };
+
+      if (prevBtn) prevBtn.addEventListener("click", (e) => { e.stopPropagation(); show(cur - 1); });
+      if (nextBtn) nextBtn.addEventListener("click", (e) => { e.stopPropagation(); show(cur + 1); });
+      dots.forEach((d, i) => d.addEventListener("click", () => show(i)));
+
+      box.addEventListener("mouseenter", () => { paused = true; });
+      box.addEventListener("mouseleave", () => { paused = false; });
+
+      if (!prefersReduced) {
+        window.setInterval(() => {
+          if (!paused) show(cur + 1);
+        }, 4600);
+      }
+    });
+  }
+
+  function initPlayingSlider() {
+    document.querySelectorAll('[data-play-slider="1"]').forEach((slider) => {
+      if (slider.dataset.playReady === "1") return;
+      slider.dataset.playReady = "1";
+
+      const track = slider.querySelector('[data-play-track="1"]');
+      const dots = Array.from(slider.querySelectorAll("[data-play-dot]"));
+      if (!track || dots.length < 2) return;
+
+      let idx = 0;
+      let paused = false;
+      const total = dots.length;
+
+      const goTo = (nextIdx) => {
+        idx = (nextIdx + total) % total;
+        track.style.transform = `translateX(-${(idx * 100) / total}%)`;
+        dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+      };
+
+      dots.forEach((d, i) => d.addEventListener("click", () => goTo(i)));
+      slider.addEventListener("mouseenter", () => { paused = true; });
+      slider.addEventListener("mouseleave", () => { paused = false; });
+
+      if (!prefersReduced) {
+        window.setInterval(() => {
+          if (!paused) goTo(idx + 1);
+        }, 3600);
+      }
+    });
+  }
+
+  function initBeyondWorkToggle() {
+    document.querySelectorAll('[data-bw-section="1"]').forEach((section) => {
+      if (section.dataset.bwReady === "1") return;
+      section.dataset.bwReady = "1";
+
+      const toggleBtn = section.querySelector('[data-bw-toggle="1"]');
+      const toggleLabel = section.querySelector('[data-bw-toggle-label="1"]');
+      const toggleHint = section.querySelector('[data-bw-toggle-hint="1"]');
+      const extraGroup = section.querySelector('[data-bw-extra="1"]');
+      if (!toggleBtn || !extraGroup) return;
+
+      let expanded = false;
+      const setExpanded = (state) => {
+        expanded = state;
+        extraGroup.classList.toggle("is-collapsed", !expanded);
+        toggleBtn.classList.toggle("is-expanded", expanded);
+        toggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+        if (toggleLabel) {
+          toggleLabel.textContent = expanded
+            ? "Show less"
+            : "See more (Music, TV Series, Games & Anime)";
+        }
+        if (toggleHint) {
+          toggleHint.style.display = expanded ? "none" : "block";
+        }
+      };
+
+      toggleBtn.addEventListener("click", () => setExpanded(!expanded));
+
+      // Clicking 02 Music or 03 TV Series jump pills expands first then scrolls
+      section.querySelectorAll("[data-bw-jump]").forEach((pill) => {
+        pill.addEventListener("click", (e) => {
+          const targetId = pill.getAttribute("data-bw-jump");
+          if (!expanded) {
+            e.preventDefault();
+            setExpanded(true);
+            window.requestAnimationFrame(() => {
+              const target = targetId ? document.getElementById(targetId) : null;
+              if (target) {
+                target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+              }
+            });
+          }
+        });
+      });
+
+      // Auto-expand if user arrives via #music or #entertainment hash
+      if (window.location.hash === "#music" || window.location.hash === "#entertainment") {
+        setExpanded(true);
+      }
+    });
+  }
+
+  function initCaseStudyModals() {
+    document.querySelectorAll("[data-case-trigger]").forEach((btn) => {
+      if (btn.dataset.caseTriggerReady === "1") return;
+      btn.dataset.caseTriggerReady = "1";
+
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-case-trigger");
+        if (!id) return;
+        const modal = document.querySelector(`[data-case-modal="${id}"]`);
+        if (!modal) return;
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      });
+    });
+
+    document.querySelectorAll("[data-case-modal]").forEach((modal) => {
+      if (modal.dataset.caseModalReady === "1") return;
+      modal.dataset.caseModalReady = "1";
+
+      const closeModal = () => {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      };
+
+      const closeBtn = modal.querySelector("[data-case-close]");
+      if (closeBtn) closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("is-open")) {
+          closeModal();
+        }
+      });
+    });
+  }
+
+  function initShelfScanner() {
+    document.querySelectorAll('[data-shelf-scanner="1"]').forEach((scanner) => {
+      if (scanner.dataset.shelfReady === "1") return;
+      scanner.dataset.shelfReady = "1";
+
+      const tabs = Array.from(scanner.querySelectorAll("[data-shelf-tab]"));
+      const slides = Array.from(scanner.querySelectorAll("[data-shelf-slide]"));
+      if (!tabs.length || !slides.length) return;
+
+      let cur = 0;
+      let paused = false;
+
+      const setSlide = (idx) => {
+        cur = (idx + slides.length) % slides.length;
+        tabs.forEach((t, i) => t.classList.toggle("is-active", i === cur));
+        slides.forEach((s, i) => s.classList.toggle("is-active", i === cur));
+      };
+
+      tabs.forEach((t, i) => t.addEventListener("click", () => setSlide(i)));
+      scanner.addEventListener("mouseenter", () => { paused = true; });
+      scanner.addEventListener("mouseleave", () => { paused = false; });
+
+      if (!prefersReduced) {
+        window.setInterval(() => {
+          if (!paused) setSlide(cur + 1);
+        }, 5200);
+      }
+    });
+  }
+
+  function initContactForm() {
+    document.querySelectorAll('[data-contact-form="1"]').forEach((form) => {
+      if (form.dataset.contactReady === "1") return;
+      form.dataset.contactReady = "1";
+
+      const feedback = form.querySelector('[data-contact-feedback="1"]');
+      const submitBtn = form.querySelector('[data-contact-submit="1"]');
+      const endpoint = (form.dataset.contactEndpoint || "").trim();
+      const targetEmail = (form.dataset.contactEmail || "ahnafiqbal15@gmail.com").trim();
+
+      const showFeedback = (msg, isError) => {
+        if (!feedback) return;
+        feedback.textContent = msg;
+        feedback.style.display = "block";
+        feedback.style.color = isError ? "#f87171" : "";
+      };
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const name = String(fd.get("name") || "").trim();
+        const email = String(fd.get("email") || "").trim();
+        const subject = String(fd.get("subject") || "").trim();
+        const message = String(fd.get("message") || "").trim();
+
+        if (!name || !email || !subject || !message) {
+          showFeedback("Please fill out all fields before sending.", true);
+          return;
+        }
+
+        if (endpoint) {
+          if (submitBtn) submitBtn.disabled = true;
+          showFeedback("Sending your message...", false);
+          fd.set("_subject", `[Portfolio] ${subject}`);
+          try {
+            const res = await fetch(endpoint, {
+              method: "POST",
+              body: fd,
+              headers: { Accept: "application/json" },
+            });
+            if (res.ok) {
+              showFeedback("Message received — thank you! I will get back to you soon.", false);
+              form.reset();
+            } else {
+              throw new Error("Non-OK response");
+            }
+          } catch (_err) {
+            const body = `From: ${name} (${email})\n\n${message}`;
+            window.location.href = `mailto:${targetEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            showFeedback("Opening your email client as a fallback.", false);
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
+          return;
+        }
+
+        const body = `Hi Ahnaf,\n\n${message}\n\n— ${name}\n${email}`;
+        const mailtoUrl = `mailto:${targetEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = mailtoUrl;
+        showFeedback("Opening your email client with this message — ready to send.", false);
+      });
+    });
+  }
+
+  function initFooterEnhancements() {
+    // 1. Live Dhaka local time (Asia/Dhaka, GMT+6)
+    document.querySelectorAll('[data-dhaka-clock="1"]').forEach((el) => {
+      if (el.dataset.clockReady === "1") return;
+      el.dataset.clockReady = "1";
+
+      const updateClock = () => {
+        try {
+          const now = new Date();
+          const formatted = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Dhaka",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+          }).format(now);
+          el.textContent = `${formatted} GMT+6`;
+        } catch (_err) {
+          el.textContent = "Dhaka · GMT+6";
+        }
+      };
+
+      updateClock();
+      window.setInterval(updateClock, 15000);
+    });
+
+    // 2. Delicate animated constellation mesh canvas
+    document.querySelectorAll('[data-footer-mesh="1"]').forEach((canvas) => {
+      if (canvas.dataset.meshReady === "1") return;
+      canvas.dataset.meshReady = "1";
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      let w = 0;
+      let h = 0;
+      let dpr = 1;
+      const nodes = [];
+      const NODE_COUNT = 26;
+
+      const resize = () => {
+        const rect = canvas.getBoundingClientRect();
+        w = Math.max(300, Math.round(rect.width));
+        h = Math.max(240, Math.round(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (let i = 0; i < NODE_COUNT; i++) {
+        nodes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: (Math.random() - 0.5) * 0.22,
+          r: i % 5 === 0 ? 2.4 : 1.35,
+          glow: i % 5 === 0,
+        });
+      }
+
+      const draw = () => {
+        ctx.clearRect(0, 0, w, h);
+        const lineRgb = "148, 184, 174";
+        const dotRgb = "138, 150, 147";
+        const glowRgb = "139, 176, 166";
+        const maxDist = 156;
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          if (!prefersReduced) {
+            a.x += a.vx;
+            a.y += a.vy;
+            if (a.x < -10) a.x = w + 10;
+            if (a.x > w + 10) a.x = -10;
+            if (a.y < -10) a.y = h + 10;
+            if (a.y > h + 10) a.y = -10;
+          }
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < maxDist) {
+              const alpha = (1 - dist / maxDist) * 0.18;
+              ctx.strokeStyle = `rgba(${lineRgb}, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.85;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (const n of nodes) {
+          if (n.glow) {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, 7.5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${glowRgb}, 0.16)`;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${glowRgb}, 0.88)`;
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${dotRgb}, 0.42)`;
+            ctx.fill();
+          }
+        }
+
+        if (!prefersReduced) {
+          window.requestAnimationFrame(draw);
+        }
+      };
+
+      draw();
+    });
+  }
+
+  function initNavScrollSpy() {
+    document.querySelectorAll('[data-navbar="1"]').forEach((header) => {
+      if (header.dataset.bound === "1") return;
+      header.dataset.bound = "1";
+
+      const track = header.querySelector('[data-nav-track="1"]');
+      const pill = header.querySelector('[data-nav-pill="1"]');
+      const links = Array.from(header.querySelectorAll(".nav-link, .nav-cta-btn"))
+        .map((el) => {
+          let id = el.getAttribute("data-nav-section") || "";
+          if (!id) {
+            const href = el.getAttribute("href") || "";
+            const hashIdx = href.indexOf("#");
+            if (hashIdx >= 0) id = href.slice(hashIdx + 1);
+          }
+          return id ? { el, id, inTrack: Boolean(track && track.contains(el)) } : null;
+        })
+        .filter(Boolean);
+
+      if (!links.length) return;
+
+      let rafId = null;
+      let currentActiveId = "";
+      let clickLockUntil = 0;
+
+      const positionPill = (activeId) => {
+        if (!track || !pill) return;
+        const match = links.find((item) => item.id === activeId && item.inTrack);
+        if (!match || match.el.offsetWidth === 0) {
+          pill.style.opacity = "0";
+          return;
+        }
+        const left = match.el.offsetLeft;
+        const width = match.el.offsetWidth;
+        pill.style.transform = `translate3d(${left}px, 0, 0)`;
+        pill.style.width = `${width}px`;
+        pill.style.opacity = "1";
+        track.classList.add("has-pill");
+      };
+
+      const setActive = (activeId) => {
+        currentActiveId = activeId;
+        links.forEach(({ el, id }) => {
+          const active = id === activeId;
+          el.classList.toggle("is-active", active);
+          if (active) el.setAttribute("aria-current", "location");
+          else el.removeAttribute("aria-current");
+        });
+        positionPill(activeId);
+      };
+
+      const updateActive = (force) => {
+        rafId = null;
+        if (!force && Date.now() < clickLockUntil) {
+          positionPill(currentActiveId);
+          return;
+        }
+        const targets = links
+          .map(({ id }) => ({ id, node: document.getElementById(id) }))
+          .filter((item) => item.node);
+
+        if (!targets.length) return;
+
+        const atBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 40;
+        if (atBottom) {
+          setActive(targets[targets.length - 1].id);
+          return;
+        }
+
+        const threshold = Math.min(200, Math.max(130, window.innerHeight * 0.24));
+        let currentId = targets[0].id;
+        for (const item of targets) {
+          if (item.node.getBoundingClientRect().top <= threshold) {
+            currentId = item.id;
+          }
+        }
+        setActive(currentId);
+      };
+
+      const schedule = () => {
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(() => updateActive(false));
+        }
+      };
+
+      links.forEach(({ el, id }) => {
+        el.addEventListener("click", () => {
+          clickLockUntil = Date.now() + 700;
+          setActive(id);
+        });
+      });
+
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", () => {
+        positionPill(currentActiveId || links[0].id);
+        schedule();
+      }, { passive: true });
+
+      if (window.ResizeObserver && track) {
+        const ro = new ResizeObserver(() => {
+          positionPill(currentActiveId || links[0].id);
+        });
+        ro.observe(track);
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          positionPill(currentActiveId || links[0].id);
+        });
+      }
+
+      updateActive(true);
+    });
+  }
+
+  function initAmbientCursor() {
+    if (window.__sageCursorBound) return;
+    if (
+      !window.matchMedia ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+    window.__sageCursorBound = true;
+
+    const glow = document.createElement("div");
+    glow.className = "sage-cursor-glow";
+    glow.setAttribute("aria-hidden", "true");
+
+    const dot = document.createElement("div");
+    dot.className = "sage-cursor-dot";
+    dot.setAttribute("aria-hidden", "true");
+
+    document.body.appendChild(glow);
+    document.body.appendChild(dot);
+
+    const interactiveSel =
+      'a, button, [role="button"], summary, label, .jump-pill, .cert-filter-tab, .ec-tab, .walkthrough-tab-btn, .shelf-tab-btn, .photo-orbit-card, .glass-panel [data-lightbox-src], [data-modal-open]';
+    const inputSel = 'input, textarea, select, [contenteditable="true"]';
+
+    let targetX = -100;
+    let targetY = -100;
+    let glowX = -100;
+    let glowY = -100;
+    let glowScale = 1;
+    let targetGlowScale = 1;
+    let dotScale = 1;
+    let isInteractive = false;
+    let isPressed = false;
+    let visible = false;
+    let rafId = null;
+    let lastTarget = null;
+
+    const syncTheme = () => {
+      const isLight = Boolean(document.querySelector(".canvas-light"));
+      glow.classList.toggle("is-light", isLight);
+      dot.classList.toggle("is-light", isLight);
+    };
+
+    const applyDotTransform = () => {
+      dotScale = isPressed ? 0.78 : isInteractive ? 1.2 : 1;
+      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) scale(${dotScale})`;
+    };
+
+    const tick = () => {
+      rafId = null;
+      if (!visible) return;
+      const ease = prefersReduced ? 1 : 0.42;
+      glowX += (targetX - glowX) * ease;
+      glowY += (targetY - glowY) * ease;
+      glowScale += (targetGlowScale - glowScale) * 0.25;
+      glow.style.transform = `translate3d(${glowX.toFixed(1)}px, ${glowY.toFixed(1)}px, 0) scale(${glowScale.toFixed(3)})`;
+
+      if (
+        Math.abs(targetX - glowX) > 0.2 ||
+        Math.abs(targetY - glowY) > 0.2 ||
+        Math.abs(targetGlowScale - glowScale) > 0.005
+      ) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleTick = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const showAt = (x, y) => {
+      targetX = x;
+      targetY = y;
+      if (!visible) {
+        visible = true;
+        glowX = x;
+        glowY = y;
+        document.body.classList.add("has-sage-cursor");
+        glow.classList.add("is-visible");
+        dot.classList.add("is-visible");
+        glow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0) scale(${glowScale})`;
+      }
+      applyDotTransform();
+      scheduleTick();
+    };
+
+    const hide = () => {
+      visible = false;
+      isInteractive = false;
+      isPressed = false;
+      targetGlowScale = 1;
+      glow.classList.remove("is-visible", "is-interactive");
+      dot.classList.remove("is-visible", "is-interactive");
+    };
+
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        showAt(e.clientX, e.clientY);
+
+        if (e.target !== lastTarget) {
+          lastTarget = e.target;
+          const el = e.target;
+          const onInput = Boolean(el && el.closest && el.closest(inputSel));
+          glow.classList.toggle("is-hidden-for-input", onInput);
+          dot.classList.toggle("is-hidden-for-input", onInput);
+
+          if (!onInput) {
+            const nextInteractive = Boolean(
+              el && el.closest && el.closest(interactiveSel)
+            );
+            if (nextInteractive !== isInteractive) {
+              isInteractive = nextInteractive;
+              targetGlowScale = isInteractive ? 1.45 : 1;
+              glow.classList.toggle("is-interactive", isInteractive);
+              dot.classList.toggle("is-interactive", isInteractive);
+              applyDotTransform();
+              scheduleTick();
+            }
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("pointerdown", () => {
+      isPressed = true;
+      applyDotTransform();
+    });
+
+    document.addEventListener("pointerup", () => {
+      isPressed = false;
+      applyDotTransform();
+    });
+
+    document.documentElement.addEventListener("mouseleave", hide);
+    window.addEventListener("blur", hide);
+
+    const themeObs = new MutationObserver(() => {
+      window.requestAnimationFrame(syncTheme);
+    });
+    themeObs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme"],
+    });
+    document.addEventListener("click", (e) => {
+      if (e.target && e.target.closest && e.target.closest('[aria-label*="theme"]')) {
+        window.requestAnimationFrame(syncTheme);
+      }
+    });
+    syncTheme();
+  }
+
+  function initIntroSplash() {
+    const splash = document.getElementById("intro-splash");
+    if (!splash || splash.dataset.bound === "1") return;
+    splash.dataset.bound = "1";
+
+    if (prefersReduced) {
+      splash.classList.add("is-done");
+      return;
+    }
+
+    document.documentElement.classList.add("intro-locking");
+
+    let dismissed = false;
+    let autoTimer = null;
+    let cleanupTimer = null;
+
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      if (autoTimer) window.clearTimeout(autoTimer);
+      document.documentElement.classList.remove("intro-locking");
+      splash.classList.add("is-leaving");
+      cleanupTimer = window.setTimeout(() => {
+        splash.classList.add("is-done");
+        splash.setAttribute("aria-hidden", "true");
+      }, 460);
+    };
+
+    splash.addEventListener("click", dismiss);
+    splash.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        dismiss();
+      }
+    });
+
+    const onEsc = (e) => {
+      if (e.key === "Escape") {
+        dismiss();
+        window.removeEventListener("keydown", onEsc);
+      }
+    };
+    window.addEventListener("keydown", onEsc);
+
+    // 2.74s showcase + 460ms zoom-in dissolve = 3.20s total intro sequence
+    autoTimer = window.setTimeout(() => {
+      window.removeEventListener("keydown", onEsc);
+      dismiss();
+    }, 2740);
+
+    // Guarantee cleanup reference is retained
+    splash._cleanupTimer = cleanupTimer;
+  }
+
+  function bootAll() {
+    initIntroSplash();
+    initAmbientCursor();
+    initNavScrollSpy();
+    initRotatingText();
+    initPhotoOrbit();
+    initStickyDeck();
+    initExtracurricularHighlight();
+    initEducationToggle();
+    initCertifications();
+    initPhotographyCarousel();
+    initPlayingSlider();
+    initBeyondWorkToggle();
+    initCaseStudyModals();
+    initShelfScanner();
+    initContactForm();
+    initFooterEnhancements();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootAll);
+  } else {
+    bootAll();
+  }
+
+  const observer = new MutationObserver(() => {
+    bootAll();
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+})();

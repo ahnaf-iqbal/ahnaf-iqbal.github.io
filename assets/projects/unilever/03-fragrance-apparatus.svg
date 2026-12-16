@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" width="800" height="550" role="img" aria-label="Frugal Prototyping Locally Sourced Fragrance-Testing Apparatus animated diagram">
+  <defs>
+    <style>
+      .sans { font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
+      @keyframes mistRise {
+        0% { transform: translateY(10px); opacity: 0; }
+        35% { opacity: 0.85; }
+        100% { transform: translateY(-22px); opacity: 0; }
+      }
+      @keyframes airFlow {
+        0% { stroke-dashoffset: 48; }
+        100% { stroke-dashoffset: 0; }
+      }
+      @keyframes squeezeBulb {
+        0%, 100% { transform: scale(1, 1); }
+        45% { transform: scale(0.9, 1.07); }
+        60% { transform: scale(1.03, 0.97); }
+      }
+      @keyframes arrowFlow {
+        0% { stroke-dashoffset: 24; }
+        100% { stroke-dashoffset: 0; }
+      }
+      .mist1 { animation: mistRise 3.2s ease-out infinite; }
+      .mist2 { animation: mistRise 3.2s ease-out infinite 1.0s; }
+      .mist3 { animation: mistRise 3.2s ease-out infinite 2.0s; }
+      .flow-pipe { stroke-dasharray: 6 6; animation: airFlow 1.8s linear infinite; }
+      .bulb { transform-box: fill-box; transform-origin: center; animation: squeezeBulb 3.2s ease-in-out infinite; }
+      .bridge { stroke-dasharray: 6 6; animation: arrowFlow 1.6s linear infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .mist1, .mist2, .mist3, .flow-pipe, .bulb, .bridge { animation: none !important; }
+      }
+    </style>
+    <filter id="cardShadow3" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#101524" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="550" fill="#F4EFE6"/>
+  <rect x="38" y="34" width="724" height="482" rx="28" fill="#FFFCF7" stroke="#E5DFD3" stroke-width="1.5" filter="url(#cardShadow3)"/>
+
+  <!-- Header -->
+  <circle cx="72" cy="70" r="5" fill="#E24E4E"/>
+  <text x="88" y="74" class="sans" font-size="11" font-weight="700" letter-spacing="2.1" fill="#6D778A">FRAGRANCE APPARATUS · FRUGAL PROTOTYPING</text>
+  <rect x="576" y="56" width="156" height="26" rx="13" fill="#101524"/>
+  <text x="654" y="73" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#EDF1F7">~65% COST SAVINGS</text>
+
+  <!-- LEFT PANEL: Conventional Imported Benchmark -->
+  <rect x="68" y="104" width="296" height="314" rx="20" fill="#F8F5EE" stroke="#E5DFD3" stroke-width="1.2"/>
+  <text x="90" y="132" class="mono" font-size="10" font-weight="700" letter-spacing="1.4" fill="#6D778A">IMPORTED BENCHMARK</text>
+  <rect x="272" y="117" width="72" height="22" rx="11" fill="#101524"/>
+  <text x="308" y="131" class="mono" font-size="9.5" font-weight="700" text-anchor="middle" fill="#FFFCF7">2 WEEKS</text>
+
+  <g fill="none" stroke="#E24E4E" stroke-width="2" stroke-linecap="round">
+    <path d="M180 184 Q172 168 184 154" class="mist1"/>
+    <path d="M196 180 Q206 164 196 148" class="mist2"/>
+    <path d="M212 186 Q220 172 212 158" class="mist3"/>
+  </g>
+
+  <rect x="132" y="376" width="128" height="10" rx="4" fill="#101524"/>
+  <rect x="142" y="264" width="7" height="114" rx="3" fill="#101524"/>
+  <rect x="138" y="308" width="98" height="6" rx="3" fill="#101524"/>
+  <path d="M182 260 H210 L236 364 Q238 374 226 374 H166 Q154 374 156 364 Z" fill="#FFFFFF" stroke="#101524" stroke-width="2"/>
+  <path d="M168 342 H224 L232 368 Q232 372 224 372 H168 Q160 372 160 368 Z" fill="#E8DFC9" opacity="0.55"/>
+  <rect x="180" y="242" width="32" height="18" rx="4" fill="#B89B6A" stroke="#101524" stroke-width="1.6"/>
+  <path d="M194 242 V204" stroke="#B89B6A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M166 196 Q196 174 226 196 L202 212 H190 Z" fill="#B89B6A" stroke="#101524" stroke-width="1.8"/>
+  <path d="M204 242 V224 Q204 214 218 214 H256 Q278 214 278 238 V324" fill="none" stroke="#101524" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M204 242 V224 Q204 214 218 214 H256 Q278 214 278 238 V324" fill="none" stroke="#E24E4E" stroke-width="1.8" stroke-linecap="round" class="flow-pipe"/>
+  <ellipse cx="278" cy="346" rx="16" ry="23" fill="#101524" class="bulb"/>
+
+  <!-- CENTER CONNECTOR -->
+  <line x1="368" y1="260" x2="432" y2="260" stroke="#E24E4E" stroke-width="2.2" class="bridge"/>
+  <polygon points="434,260 424,254 424,266" fill="#E24E4E"/>
+  <rect x="373" y="232" width="54" height="20" rx="10" fill="#101524"/>
+  <text x="400" y="245" class="mono" font-size="8.5" font-weight="700" text-anchor="middle" fill="#FFFCF7">LOCAL</text>
+
+  <!-- RIGHT PANEL: Old Dhaka Local Prototype -->
+  <rect x="436" y="104" width="296" height="314" rx="20" fill="#101524"/>
+  <text x="458" y="132" class="mono" font-size="10" font-weight="700" letter-spacing="1.4" fill="#929CB4">OLD DHAKA BUILD</text>
+  <rect x="634" y="117" width="78" height="22" rx="11" fill="#2D9D78"/>
+  <text x="673" y="131" class="mono" font-size="9.5" font-weight="700" text-anchor="middle" fill="#FFFCF7">-65% COST</text>
+
+  <g fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round">
+    <path d="M542 184 Q534 168 546 154" class="mist2"/>
+    <path d="M558 180 Q568 164 558 148" class="mist3"/>
+    <path d="M574 186 Q582 172 574 158" class="mist1"/>
+  </g>
+
+  <rect x="514" y="368" width="90" height="12" rx="4" fill="#64748B"/>
+  <rect x="506" y="336" width="106" height="30" rx="8" fill="none" stroke="#94A3B8" stroke-width="2.5"/>
+  <circle cx="559" cy="322" r="46" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="546" y="248" width="26" height="34" rx="3" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
+  <path d="M590 286 L608 262 L620 272 L600 298 Z" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="544" y="238" width="30" height="12" rx="3" fill="#B89B6A"/>
+  <line x1="559" y1="218" x2="559" y2="240" stroke="#CBD5E1" stroke-width="3.5"/>
+  <polygon points="532,190 586,190 564,220 554,220" fill="#334155" stroke="#CBD5E1" stroke-width="2"/>
+  <path d="M614 266 Q656 218 682 268 Q700 302 678 342" fill="none" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M614 266 Q656 218 682 268 Q700 302 678 342" fill="none" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" class="flow-pipe"/>
+  <ellipse cx="668" cy="356" rx="18" ry="14" transform="rotate(-25 668 356)" fill="#E24E4E" class="bulb"/>
+
+  <!-- Bottom Validation Strip -->
+  <rect x="68" y="434" width="664" height="54" rx="16" fill="#F8F5EE" stroke="#E5DFD3" stroke-width="1.2"/>
+  <g class="mono" font-size="10.5" font-weight="600">
+    <circle cx="94" cy="461" r="4" fill="#B89B6A"/>
+    <text x="106" y="465" fill="#101524">~65% COST SAVED</text>
+    <text x="236" y="465" fill="#D6D3CC">|</text>
+    <circle cx="258" cy="461" r="4" fill="#E24E4E"/>
+    <text x="270" y="465" fill="#101524">NAWABPUR · HATKHOLA · MITFORD</text>
+    <text x="514" y="465" fill="#D6D3CC">|</text>
+    <circle cx="536" cy="461" r="4" fill="#2D9D78"/>
+    <text x="548" y="465" fill="#1F7A5B">100% LOCAL BOM</text>
+  </g>
+</svg>

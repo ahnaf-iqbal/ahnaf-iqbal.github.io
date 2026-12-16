@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" width="800" height="550" role="img" aria-label="Generative AI Evaluation for FMCG Packaging Showcases animated diagram">
+  <defs>
+    <style>
+      .sans { font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
+      @keyframes wipeScan {
+        0%, 100% { transform: translateX(0px); }
+        50% { transform: translateX(250px); }
+      }
+      @keyframes clipWipe {
+        0%, 100% { width: 175px; }
+        50% { width: 425px; }
+      }
+      @keyframes playheadMove {
+        0% { transform: translateX(0px); }
+        100% { transform: translateX(464px); }
+      }
+      @keyframes orbitFloat1 {
+        0%, 100% { transform: translate(0px, 0px); opacity: 0.7; }
+        50% { transform: translate(6px, -9px); opacity: 1; }
+      }
+      @keyframes orbitFloat2 {
+        0%, 100% { transform: translate(0px, 0px); opacity: 0.5; }
+        50% { transform: translate(-7px, -6px); opacity: 0.95; }
+      }
+      .scanner { animation: wipeScan 5.2s ease-in-out infinite; }
+      .sharp-clip-rect { animation: clipWipe 5.2s ease-in-out infinite; }
+      .playhead { animation: playheadMove 6.4s linear infinite; }
+      .ion1 { animation: orbitFloat1 3.4s ease-in-out infinite; }
+      .ion2 { animation: orbitFloat2 4.1s ease-in-out infinite 0.5s; }
+      .ion3 { animation: orbitFloat1 3.8s ease-in-out infinite 1.1s; }
+      @media (prefers-reduced-motion: reduce) {
+        .scanner, .sharp-clip-rect, .playhead, .ion1, .ion2, .ion3 { animation: none !important; }
+      }
+    </style>
+    <filter id="aiBlur" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="3.8"/>
+    </filter>
+    <filter id="cardShadow2" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#101524" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="sharpReveal">
+      <rect class="sharp-clip-rect" x="150" y="138" width="240" height="225"/>
+    </clipPath>
+  </defs>
+
+  <rect width="800" height="550" fill="#F4EFE6"/>
+  <rect x="38" y="34" width="724" height="482" rx="28" fill="#FFFCF7" stroke="#E5DFD3" stroke-width="1.5" filter="url(#cardShadow2)"/>
+
+  <!-- Header -->
+  <circle cx="72" cy="70" r="5" fill="#E24E4E"/>
+  <text x="88" y="74" class="sans" font-size="11" font-weight="700" letter-spacing="2.1" fill="#6D778A">GENAI PACKAGING VIDEO · FIDELITY PIPELINE</text>
+  <rect x="576" y="56" width="156" height="26" rx="13" fill="#F4EFE6" stroke="#DFD8CA"/>
+  <text x="654" y="73" class="mono" font-size="10.5" font-weight="700" text-anchor="middle" fill="#101524">11-FRAME STORYBOARD</text>
+
+  <!-- Cinema Viewport -->
+  <rect x="68" y="102" width="664" height="278" rx="20" fill="#101524"/>
+
+  <g stroke="#475569" stroke-width="1.5" fill="none">
+    <path d="M92 138 V122 H108"/>
+    <path d="M708 138 V122 H692"/>
+    <path d="M92 344 V360 H108"/>
+    <path d="M708 344 V360 H692"/>
+  </g>
+  <text x="116" y="132" class="mono" font-size="10" fill="#E24E4E">FIDELITY-LOCKED PACK</text>
+  <text x="684" y="132" class="mono" font-size="10" text-anchor="end" fill="#929CB4">RAW GENAI MOTION</text>
+
+  <!-- Abstract Science & Visual Anchor Nodes (NDA-Safe) -->
+  <g>
+    <g class="ion1">
+      <circle cx="290" cy="182" r="14" fill="#60A5FA" opacity="0.18" stroke="#60A5FA" stroke-width="1.2"/>
+      <circle cx="290" cy="182" r="4" fill="#BFDBFE"/>
+    </g>
+    <g class="ion2">
+      <circle cx="496" cy="176" r="16" fill="#E24E4E" opacity="0.2" stroke="#E24E4E" stroke-width="1.2"/>
+      <circle cx="496" cy="176" r="4.5" fill="#FECACA"/>
+    </g>
+    <g class="ion3">
+      <circle cx="395" cy="164" r="10" fill="#2D9D78" opacity="0.22" stroke="#2D9D78" stroke-width="1.2"/>
+      <circle cx="395" cy="164" r="3" fill="#6EE7B7"/>
+    </g>
+    <path d="M250 226 Q400 176 550 226" fill="none" stroke="#60A5FA" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.45"/>
+  </g>
+
+  <!-- LAYER 1: Blurred Raw GenAI Pack -->
+  <g filter="url(#aiBlur)" opacity="0.68">
+    <rect x="192" y="254" width="38" height="46" rx="6" fill="#CBD5E1"/>
+    <path d="M230 246 L556 238 L572 246 V308 L556 316 L230 308 Z" fill="#F8FAFC"/>
+    <path d="M454 240 L556 238 L572 246 V308 L556 316 L454 313 Z" fill="#1D4ED8"/>
+    <rect x="268" y="264" width="128" height="14" rx="7" fill="#E24E4E" opacity="0.85"/>
+    <rect x="268" y="286" width="96" height="8" rx="4" fill="#101524" opacity="0.4"/>
+    <circle cx="426" cy="277" r="18" fill="#60A5FA" opacity="0.4"/>
+  </g>
+
+  <!-- LAYER 2: Crisp Fidelity-Locked Abstract Pack -->
+  <g clip-path="url(#sharpReveal)">
+    <rect x="192" y="254" width="38" height="46" rx="5" fill="#E2E8F0"/>
+    <line x1="198" y1="262" x2="224" y2="262" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="198" y1="270" x2="224" y2="270" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="198" y1="278" x2="224" y2="278" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="198" y1="286" x2="224" y2="286" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="198" y1="294" x2="224" y2="294" stroke="#94A3B8" stroke-width="1.5"/>
+
+    <path d="M230 246 L556 238 L572 246 V308 L556 316 L230 308 Z" fill="#FFFCF7" stroke="#CBD5E1" stroke-width="1"/>
+    <path d="M454 240 L556 238 L572 246 V308 L556 316 L454 313 Z" fill="#2563EB"/>
+    <path d="M254 302 Q346 312 444 294" fill="none" stroke="#E24E4E" stroke-width="4.5" stroke-linecap="round"/>
+
+    <text x="266" y="271" class="sans" font-size="15.5" font-weight="800" letter-spacing="0.8" fill="#101524">ORAL CARE PACK</text>
+    <text x="266" y="287" class="mono" font-size="9" font-weight="600" letter-spacing="1.4" fill="#6D778A">GEOMETRY &amp; TYPE LOCKED</text>
+    <circle cx="512" cy="277" r="20" fill="#1E40AF" stroke="#93C5FD" stroke-width="1.5"/>
+    <text x="512" y="281" class="mono" font-size="9.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">HD</text>
+  </g>
+
+  <!-- Animated Coral Calibration Scanline -->
+  <g class="scanner">
+    <line x1="325" y1="142" x2="325" y2="352" stroke="#E24E4E" stroke-width="2"/>
+    <circle cx="325" cy="277" r="11" fill="#101524" stroke="#E24E4E" stroke-width="2"/>
+    <circle cx="325" cy="277" r="3" fill="#E24E4E"/>
+    <rect x="291" y="142" width="68" height="20" rx="6" fill="#E24E4E"/>
+    <text x="325" y="155" class="mono" font-size="9" font-weight="700" text-anchor="middle" fill="#FFFCF7">LOCKED</text>
+  </g>
+
+  <!-- Bottom Pipeline Timeline -->
+  <rect x="68" y="398" width="664" height="90" rx="18" fill="#F8F5EE" stroke="#E5DFD3" stroke-width="1.2"/>
+  <text x="90" y="422" class="mono" font-size="10" font-weight="700" letter-spacing="1.5" fill="#6D778A">GOOGLE FLOW · HYBRID PRODUCTION WORKFLOW</text>
+
+  <rect x="90" y="434" width="150" height="16" rx="5" fill="#4C63AC" opacity="0.85"/>
+  <text x="165" y="445" class="mono" font-size="8.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">01 · MULTI-ANGLE CAPTURE</text>
+
+  <rect x="248" y="434" width="218" height="16" rx="5" fill="#E24E4E"/>
+  <text x="357" y="445" class="mono" font-size="8.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">02 · CONSTRAINT PROMPTING</text>
+
+  <rect x="474" y="434" width="142" height="16" rx="5" fill="#101524"/>
+  <text x="545" y="445" class="mono" font-size="8.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">03 · FRAME RETOUCH</text>
+
+  <rect x="626" y="432" width="86" height="36" rx="10" fill="#2D9D78" opacity="0.14" stroke="#2D9D78" stroke-width="1"/>
+  <text x="669" y="448" class="mono" font-size="9" font-weight="700" text-anchor="middle" fill="#1F7A5B">ZERO</text>
+  <text x="669" y="460" class="mono" font-size="8" font-weight="600" text-anchor="middle" fill="#1F7A5B">AGENCY FEE</text>
+
+  <rect x="90" y="462" width="526" height="4" rx="2" fill="#DFD8CA"/>
+  <g class="playhead">
+    <line x1="94" y1="428" x2="94" y2="472" stroke="#101524" stroke-width="2"/>
+    <circle cx="94" cy="464" r="4.5" fill="#E24E4E"/>
+  </g>
+</svg>
