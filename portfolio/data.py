@@ -62,9 +62,9 @@ PROFILE = {
         },
         {
             "label": "R&D COST REDUCTION",
-            "value": "65",
-            "accent_suffix": "%",
-            "highlighted": True,
+            "value": "65%",
+            "accent_suffix": "",
+            "highlighted": False,
             "description": (
                 "Cut laboratory equipment costs during Unilever R&D internship by "
                 "scoping and locally assembling a custom fragrance testing apparatus, "
