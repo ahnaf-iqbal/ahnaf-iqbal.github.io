@@ -72,14 +72,14 @@ PROFILE = {
             ),
         },
         {
-            "label": "CREDENTIALS & AWARDS",
+            "label": "CERTIFICATIONS",
             "value": "23",
             "accent_suffix": "",
             "highlighted": False,
             "description": (
-                "8 technical & AI certifications alongside 15 academic honors, "
-                "leadership recognitions, and industry workshops across corporate "
-                "and campus initiatives."
+                "Documented growth across verified certificates covering technical "
+                "AI & engineering courses, corporate readiness workshops, "
+                "leadership, and competitive recognitions."
             ),
         },
     ],
