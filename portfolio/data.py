@@ -72,14 +72,14 @@ PROFILE = {
             ),
         },
         {
-            "label": "CERTIFICATIONS",
-            "value": "08",
+            "label": "CREDENTIALS & AWARDS",
+            "value": "23",
             "accent_suffix": "",
             "highlighted": False,
             "description": (
-                "Validated expertise across deep learning, computer vision, data "
-                "engineering, and IoT through recognized industry and academic "
-                "certifications."
+                "8 technical & AI certifications alongside 15 academic honors, "
+                "leadership recognitions, and industry workshops across corporate "
+                "and campus initiatives."
             ),
         },
     ],
