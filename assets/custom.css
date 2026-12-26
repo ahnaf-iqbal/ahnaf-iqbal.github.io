@@ -784,7 +784,17 @@ body:has(.cert-lightbox.is-open) header[data-navbar="1"] {
 }
 
 .photo-split-grid {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.photo-split-grid > *,
+.music-split-grid > *,
+.about-split-grid > *,
+.skills-split-grid > *,
+.footer-main-grid > *,
+main .rt-Grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 1024px) {
@@ -1387,7 +1397,7 @@ body:has(.cert-lightbox.is-open) header[data-navbar="1"] {
 }
 
 .footer-main-grid {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 1024px) {

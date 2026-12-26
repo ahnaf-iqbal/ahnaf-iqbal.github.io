@@ -835,6 +835,7 @@ def hobbies_section() -> rx.Component:
                         font_family=styles.FONT_MONO,
                         font_size="11px",
                         color=styles.TEXT_MUTED,
+                        text_align="center",
                         custom_attrs={"data-bw-toggle-hint": "1"},
                     ),
                     align="center",
