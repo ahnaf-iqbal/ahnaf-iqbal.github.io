@@ -353,8 +353,205 @@ def _secondary_education_card(item: dict) -> rx.Component:
     )
 
 
+def _mobile_education_view() -> rx.Component:
+    """Compact glanceable mobile Education card (<768px) with bold 3.92 CGPA pill & expandable details."""
+    primary = EDUCATION_PRIMARY
+    all_milestones = EDUCATION_SECONDARY + EDUCATION_EARLIER
+    logo_src = rx.color_mode_cond(
+        light=primary["logo"],
+        dark=primary.get("logo_dark", primary["logo"]),
+    )
+
+    return rx.box(
+        rx.el.button(
+            rx.flex(
+                rx.vstack(
+                    rx.text(
+                        EDUCATION_HEADER["kicker"],
+                        font_family=styles.FONT_MONO,
+                        font_size="10px",
+                        font_weight="600",
+                        letter_spacing="0.16em",
+                        color=styles.ACCENT,
+                    ),
+                    rx.flex(
+                        rx.image(
+                            src=logo_src,
+                            alt=f"{primary['institution']} logo",
+                            height="22px",
+                            width="auto",
+                            max_width="28px",
+                            object_fit="contain",
+                            flex_shrink="0",
+                        ),
+                        rx.text(
+                            "BRAC University · B.Sc. CSE",
+                            font_family=styles.FONT_SANS,
+                            font_size="15px",
+                            font_weight="700",
+                            letter_spacing="-0.015em",
+                            color=styles.TEXT_PRIMARY,
+                            text_align="left",
+                        ),
+                        align="center",
+                        gap="8px",
+                    ),
+                    rx.text(
+                        "Highest Distinction · Tap for thesis & HSC/SSC 5.00",
+                        font_family=styles.FONT_SANS,
+                        font_size="11.5px",
+                        color=styles.TEXT_MUTED,
+                        text_align="left",
+                    ),
+                    spacing="1",
+                    align="start",
+                    flex="1",
+                    min_width="0",
+                ),
+                rx.flex(
+                    rx.box(
+                        rx.text(
+                            "3.92 CGPA",
+                            font_family=styles.FONT_MONO,
+                            font_size="11px",
+                            font_weight="700",
+                            color=styles.ACCENT_SOLID_TEXT,
+                            white_space="nowrap",
+                        ),
+                        padding="5px 10px",
+                        border_radius=styles.RADIUS_PILL,
+                        background=styles.ACCENT_SOLID_BG,
+                        flex_shrink="0",
+                    ),
+                    rx.box(
+                        rx.icon("chevron-down", size=15),
+                        class_name="mob-acc-chevron",
+                        color=styles.TEXT_MUTED,
+                    ),
+                    align="center",
+                    gap="6px",
+                    flex_shrink="0",
+                ),
+                justify="between",
+                align="center",
+                gap="10px",
+                width="100%",
+            ),
+            type="button",
+            class_name="mob-edu-summary-btn",
+            custom_attrs={"data-mob-acc-btn": "1", "aria-expanded": "false"},
+        ),
+        # Expandable Education Drawer (Honors, WasteRefine thesis, HSC/SSC/JSC/PSC 5.00)
+        rx.vstack(
+            rx.box(height="1px", width="100%", background=styles.BORDER_SUBTLE),
+            rx.vstack(
+                *[
+                    rx.flex(
+                        rx.box(
+                            width="5px",
+                            height="5px",
+                            border_radius=styles.RADIUS_PILL,
+                            background=styles.ACCENT,
+                            margin_top="7px",
+                            flex_shrink="0",
+                        ),
+                        rx.text(
+                            rx.text.span(
+                                bullet["lead"] + " ",
+                                font_weight="600",
+                                color=styles.TEXT_PRIMARY,
+                            ),
+                            bullet["text"],
+                            font_family=styles.FONT_SANS,
+                            font_size="13px",
+                            line_height="1.55",
+                            color=styles.TEXT_SECONDARY,
+                        ),
+                        align="start",
+                        gap="8px",
+                    )
+                    for bullet in primary["bullets"]
+                ],
+                spacing="2",
+                align="start",
+                width="100%",
+            ),
+            rx.text(
+                "EARLIER MILESTONES · GPA 5.00",
+                font_family=styles.FONT_MONO,
+                font_size="10px",
+                font_weight="600",
+                letter_spacing="0.14em",
+                color=styles.TEXT_MUTED,
+                padding_top="6px",
+            ),
+            rx.vstack(
+                *[
+                    rx.flex(
+                        rx.vstack(
+                            rx.text(
+                                m["degree"],
+                                font_family=styles.FONT_SANS,
+                                font_size="13px",
+                                font_weight="600",
+                                color=styles.TEXT_PRIMARY,
+                            ),
+                            rx.text(
+                                f"{m['institution']} · {m['period'].split('·')[0].strip()}",
+                                font_family=styles.FONT_SANS,
+                                font_size="11.5px",
+                                color=styles.TEXT_MUTED,
+                            ),
+                            spacing="0",
+                            align="start",
+                            flex="1",
+                            min_width="0",
+                        ),
+                        rx.box(
+                            rx.text(
+                                "5.00",
+                                font_family=styles.FONT_MONO,
+                                font_size="11px",
+                                font_weight="600",
+                                color=styles.ACCENT,
+                            ),
+                            padding="3px 8px",
+                            border_radius=styles.RADIUS_TAG,
+                            background=styles.ACCENT_TINT,
+                            border="1px solid",
+                            border_color=styles.ACCENT_BORDER,
+                            flex_shrink="0",
+                        ),
+                        justify="between",
+                        align="center",
+                        gap="8px",
+                        width="100%",
+                        padding="9px 11px",
+                        border_radius="12px",
+                        background=styles.BG_SURFACE_INNER,
+                        border="1px solid",
+                        border_color=styles.BORDER_SUBTLE,
+                    )
+                    for m in all_milestones
+                ],
+                spacing="2",
+                width="100%",
+            ),
+            spacing="3",
+            align="start",
+            width="100%",
+            padding_top="12px",
+            class_name="mob-acc-body is-collapsed",
+            custom_attrs={"data-mob-acc-body": "1"},
+        ),
+        width="100%",
+        display=rx.breakpoints(initial="block", md="none"),
+        class_name="mob-acc-wrap",
+    )
+
+
 def education_section() -> rx.Component:
-    """Render the enclosed 03 · EDUCATION section."""
+    """Render the enclosed 03 · EDUCATION section (compact card on mobile, full grid on desktop)."""
     header = rx.vstack(
         rx.vstack(
             rx.box(
@@ -408,6 +605,7 @@ def education_section() -> rx.Component:
 
     return rx.el.section(
         rx.box(
+            _mobile_education_view(),
             rx.vstack(
                 header,
                 _primary_education_card(),
@@ -476,10 +674,11 @@ def education_section() -> rx.Component:
                 spacing="5",
                 align="start",
                 width="100%",
+                display=rx.breakpoints(initial="none", md="flex"),
             ),
             max_width=styles.MAX_CONTENT_WIDTH,
             margin_x="auto",
-            padding=rx.breakpoints(initial="24px", md="36px"),
+            padding=rx.breakpoints(initial="16px 18px", md="36px"),
             border_radius=styles.RADIUS_CARD,
             background=styles.BG_SURFACE,
             backdrop_filter="blur(18px)",
@@ -498,6 +697,6 @@ def education_section() -> rx.Component:
         id="education",
         scroll_margin_top="88px",
         width="100%",
-        padding_x=rx.breakpoints(initial="16px", md="24px"),
+        padding_x=rx.breakpoints(initial="14px", md="24px"),
         custom_attrs={"data-edu-section": "1"},
     )

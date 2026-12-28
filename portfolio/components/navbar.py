@@ -147,7 +147,7 @@ def _mobile_menu() -> rx.Component:
                 align="end",
             ),
         ),
-        display=rx.breakpoints(initial="inline-flex", lg="none"),
+        display=rx.breakpoints(initial="none", md="inline-flex", lg="none"),
     )
 
 
@@ -155,29 +155,54 @@ def navbar() -> rx.Component:
     """Render the detached floating pill navbar centered at the top of the viewport."""
     return rx.el.header(
         rx.flex(
-            # Brand mark
+            # Brand mark (mobile shows compact avatar + name + status dot; desktop shows avatar only)
             rx.link(
-                rx.box(
-                    rx.image(
-                        src="/photos/navbar_avatar.jpg?v=1",
-                        alt=PROFILE["full_name"],
-                        width="100%",
-                        height="100%",
-                        object_fit="cover",
-                        object_position="center top",
-                        display="block",
+                rx.flex(
+                    rx.box(
+                        rx.image(
+                            src="/photos/navbar_avatar.jpg?v=1",
+                            alt=PROFILE["full_name"],
+                            width="100%",
+                            height="100%",
+                            object_fit="cover",
+                            object_position="center top",
+                            display="block",
+                        ),
+                        width=rx.breakpoints(initial="30px", md="34px"),
+                        height=rx.breakpoints(initial="30px", md="34px"),
+                        flex_shrink="0",
+                        border_radius=styles.RADIUS_PILL,
+                        overflow="hidden",
+                        border="1.5px solid",
+                        border_color=styles.ACCENT_BORDER,
+                        box_shadow=rx.color_mode_cond(
+                            light="0 2px 6px rgba(14, 48, 38, 0.14)",
+                            dark="0 2px 8px rgba(0, 0, 0, 0.45)",
+                        ),
                     ),
-                    width="34px",
-                    height="34px",
-                    flex_shrink="0",
-                    border_radius=styles.RADIUS_PILL,
-                    overflow="hidden",
-                    border="1.5px solid",
-                    border_color=styles.ACCENT_BORDER,
-                    box_shadow=rx.color_mode_cond(
-                        light="0 2px 6px rgba(14, 48, 38, 0.14)",
-                        dark="0 2px 8px rgba(0, 0, 0, 0.45)",
+                    rx.flex(
+                        rx.text(
+                            PROFILE["full_name"],
+                            font_family=styles.FONT_SANS,
+                            font_size="13.5px",
+                            font_weight="600",
+                            letter_spacing="-0.015em",
+                            color=styles.TEXT_PRIMARY,
+                            white_space="nowrap",
+                        ),
+                        rx.box(
+                            width="6px",
+                            height="6px",
+                            border_radius=styles.RADIUS_PILL,
+                            background=styles.ACCENT,
+                            flex_shrink="0",
+                        ),
+                        display=rx.breakpoints(initial="inline-flex", md="none"),
+                        align="center",
+                        gap="6px",
                     ),
+                    align="center",
+                    gap="8px",
                 ),
                 href="#home",
                 aria_label=PROFILE["full_name"],

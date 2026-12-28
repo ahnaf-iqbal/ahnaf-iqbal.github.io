@@ -1234,6 +1234,10 @@
     let autoTimer = null;
     let cleanupTimer = null;
 
+    const isMobileViewport = window.innerWidth < 768;
+    const holdMs = isMobileViewport ? 720 : 2740;
+    const fadeMs = isMobileViewport ? 250 : 460;
+
     const dismiss = () => {
       if (dismissed) return;
       dismissed = true;
@@ -1243,7 +1247,7 @@
       cleanupTimer = window.setTimeout(() => {
         splash.classList.add("is-done");
         splash.setAttribute("aria-hidden", "true");
-      }, 460);
+      }, fadeMs);
     };
 
     splash.addEventListener("click", dismiss);
@@ -1262,18 +1266,397 @@
     };
     window.addEventListener("keydown", onEsc);
 
-    // 2.74s showcase + 460ms zoom-in dissolve = 3.20s total intro sequence
+    // Desktop: 2.74s + 460ms = 3.20s | Mobile (<768px): fast 0.72s showcase
     autoTimer = window.setTimeout(() => {
       window.removeEventListener("keydown", onEsc);
       dismiss();
-    }, 2740);
+    }, holdMs);
 
     // Guarantee cleanup reference is retained
     splash._cleanupTimer = cleanupTimer;
   }
 
+  function initMobileExperience() {
+    // 1. Mobile Hero 8-photo swipe counter
+    document.querySelectorAll('[data-mobile-hero-track="1"]').forEach((track) => {
+      if (track.dataset.mobBound === "1") return;
+      track.dataset.mobBound = "1";
+      const counter = track.parentElement?.querySelector('[data-mobile-hero-counter="1"]');
+      const slides = track.querySelectorAll(".mobile-hero-slide");
+      if (!counter || !slides.length) return;
+
+      let raf = null;
+      const update = () => {
+        raf = null;
+        const w = track.clientWidth || 1;
+        const idx = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / w)));
+        counter.textContent = `${idx + 1} / ${slides.length}`;
+      };
+      track.addEventListener(
+        "scroll",
+        () => {
+          if (raf === null) raf = window.requestAnimationFrame(update);
+        },
+        { passive: true }
+      );
+    });
+
+    // 2. Mobile Hero 3-col Bento KPI Tap-to-Reveal Sheet
+    const kpiModal = document.querySelector('[data-kpi-modal="1"]');
+    if (kpiModal && kpiModal.dataset.mobBound !== "1") {
+      kpiModal.dataset.mobBound = "1";
+      const labelEl = kpiModal.querySelector('[data-kpi-modal-label="1"]');
+      const valueEl = kpiModal.querySelector('[data-kpi-modal-value="1"]');
+      const descEl = kpiModal.querySelector('[data-kpi-modal-desc="1"]');
+      const closeBtn = kpiModal.querySelector('[data-kpi-modal-close="1"]');
+
+      const closeKpi = () => {
+        kpiModal.classList.remove("is-open");
+        kpiModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      };
+
+      document.addEventListener("click", (e) => {
+        const trigger = e.target && e.target.closest && e.target.closest('[data-kpi-trigger="1"]');
+        if (!trigger) return;
+        if (labelEl) labelEl.textContent = trigger.getAttribute("data-kpi-label") || "";
+        if (valueEl) valueEl.textContent = trigger.getAttribute("data-kpi-value") || "";
+        if (descEl) descEl.textContent = trigger.getAttribute("data-kpi-desc") || "";
+        kpiModal.classList.add("is-open");
+        kpiModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      });
+
+      if (closeBtn) closeBtn.addEventListener("click", closeKpi);
+      kpiModal.addEventListener("click", (e) => {
+        if (e.target === kpiModal) closeKpi();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && kpiModal.classList.contains("is-open")) closeKpi();
+      });
+    }
+
+    // 3. Floating Bottom Dock + Section Drawer + Active Scroll Tracking
+    const dock = document.querySelector('[data-mobile-dock="1"]');
+    const drawer = document.querySelector('[data-dock-drawer="1"]');
+    if (dock && drawer && dock.dataset.mobBound !== "1") {
+      dock.dataset.mobBound = "1";
+      const toggleBtn = dock.querySelector('[data-dock-drawer-toggle="1"]');
+      const closeBtn = drawer.querySelector('[data-dock-drawer-close="1"]');
+      const dockLinks = Array.from(dock.querySelectorAll("[data-dock-group]"));
+      const drawerLinks = Array.from(drawer.querySelectorAll('[data-drawer-link="1"]'));
+
+      const setDrawerOpen = (open) => {
+        drawer.classList.toggle("is-open", open);
+        drawer.setAttribute("aria-hidden", open ? "false" : "true");
+        if (toggleBtn) {
+          toggleBtn.classList.toggle("is-active", open);
+          toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        document.body.style.overflow = open ? "hidden" : "";
+      };
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          setDrawerOpen(!drawer.classList.contains("is-open"));
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener("click", () => setDrawerOpen(false));
+      drawer.addEventListener("click", (e) => {
+        if (e.target === drawer) setDrawerOpen(false);
+      });
+      drawerLinks.forEach((lnk) => {
+        lnk.addEventListener("click", () => setDrawerOpen(false));
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawer.classList.contains("is-open")) setDrawerOpen(false);
+      });
+
+      const sectionIds = [
+        "home",
+        "experience",
+        "extracurricular",
+        "education",
+        "projects",
+        "skills",
+        "hobbies",
+        "about",
+        "contact",
+      ];
+      let dockRaf = null;
+      const syncDock = () => {
+        dockRaf = null;
+        if (window.innerWidth >= 768) return;
+        const threshold = Math.min(200, Math.max(110, window.innerHeight * 0.25));
+        let activeSec = "home";
+        for (const id of sectionIds) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= threshold) {
+            activeSec = id;
+          }
+        }
+        let activeGroup = "home";
+        if (activeSec === "experience" || activeSec === "extracurricular" || activeSec === "education") {
+          activeGroup = "experience";
+        } else if (activeSec === "projects") {
+          activeGroup = "projects";
+        } else if (activeSec !== "home") {
+          activeGroup = "more";
+        }
+
+        dockLinks.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.getAttribute("data-dock-group") === activeGroup);
+        });
+        if (toggleBtn && !drawer.classList.contains("is-open")) {
+          toggleBtn.classList.toggle("is-active", activeGroup === "more");
+        }
+        drawerLinks.forEach((lnk) => {
+          const sec = lnk.getAttribute("data-drawer-section");
+          if (sec) lnk.classList.toggle("is-active", sec === activeSec);
+        });
+      };
+
+      const scheduleDock = () => {
+        if (dockRaf === null) dockRaf = window.requestAnimationFrame(syncDock);
+      };
+      window.addEventListener("scroll", scheduleDock, { passive: true });
+      window.addEventListener("resize", scheduleDock, { passive: true });
+      syncDock();
+    }
+
+    // 4. Synced Mobile Segmented Tabs (Experience & Extracurricular)
+    document.querySelectorAll("[data-mob-tab-group]").forEach((group) => {
+      if (group.dataset.mobBound === "1") return;
+      group.dataset.mobBound = "1";
+      const btns = Array.from(group.querySelectorAll("[data-mob-tab-btn]"));
+      const panes = Array.from(group.querySelectorAll("[data-mob-tab-pane]"));
+
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetIdx = btn.getAttribute("data-mob-tab-btn");
+          btns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          panes.forEach((p) => {
+            const active = p.getAttribute("data-mob-tab-pane") === targetIdx;
+            p.classList.toggle("is-active", active);
+            if (active) {
+              const track = p.querySelector('[data-mob-photo-track="1"]');
+              if (track) track.scrollTo({ left: 0, behavior: "instant" });
+            }
+          });
+        });
+      });
+    });
+
+    // 5. Swipeable Role Photo Strip Live Counter + Caption
+    document.querySelectorAll('[data-mob-photo-track="1"]').forEach((track) => {
+      if (track.dataset.mobBound === "1") return;
+      track.dataset.mobBound = "1";
+      const label = track.parentElement?.querySelector('[data-mob-photo-label="1"]');
+      const slides = Array.from(track.querySelectorAll(".mob-photo-slide"));
+      if (!label || !slides.length) return;
+
+      let raf = null;
+      const update = () => {
+        raf = null;
+        const w = track.clientWidth || 1;
+        const idx = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / w)));
+        const shortText = slides[idx].getAttribute("data-slide-short") || "";
+        label.textContent = `${idx + 1} / ${slides.length} · ${shortText}`;
+      };
+      track.addEventListener(
+        "scroll",
+        () => {
+          if (raf === null) raf = window.requestAnimationFrame(update);
+        },
+        { passive: true }
+      );
+    });
+
+    // 6. Collapsible Accordions (Experience, Extracurricular, Education)
+    document.querySelectorAll('[data-mob-acc-btn="1"]').forEach((btn) => {
+      if (btn.dataset.mobBound === "1") return;
+      btn.dataset.mobBound = "1";
+      const wrap = btn.closest(".mob-acc-wrap");
+      const body = wrap?.querySelector('[data-mob-acc-body="1"]');
+      if (!body) return;
+
+      btn.addEventListener("click", () => {
+        const nextOpen = body.classList.contains("is-collapsed");
+        body.classList.toggle("is-collapsed", !nextOpen);
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+      });
+    });
+
+    // 7. Mobile Horizontal Swipeable Project Deck + Filter Chips + Pagination
+    document.querySelectorAll('[data-mob-projects="1"]').forEach((wrap) => {
+      if (wrap.dataset.mobBound === "1") return;
+      wrap.dataset.mobBound = "1";
+
+      const filterBtns = Array.from(wrap.querySelectorAll("[data-mob-proj-filter]"));
+      const track = wrap.querySelector('[data-mob-proj-track="1"]');
+      const cards = Array.from(wrap.querySelectorAll("[data-mob-proj-card]"));
+      const counter = wrap.querySelector('[data-mob-proj-counter="1"]');
+      const dots = Array.from(wrap.querySelectorAll("[data-mob-proj-dot]"));
+      if (!track || !cards.length) return;
+
+      let visibleCards = cards.slice();
+      let scrollRaf = null;
+
+      const updatePagination = () => {
+        scrollRaf = null;
+        const totalVis = visibleCards.length;
+        if (!totalVis) return;
+        const trackRect = track.getBoundingClientRect();
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        visibleCards.forEach((c, i) => {
+          const dist = Math.abs(c.getBoundingClientRect().left - trackRect.left);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+          }
+        });
+        if (counter) {
+          counter.textContent = `${String(bestIdx + 1).padStart(2, "0")} / ${String(totalVis).padStart(2, "0")}`;
+        }
+        dots.forEach((d, i) => {
+          d.classList.toggle("is-hidden", i >= totalVis);
+          d.classList.toggle("is-active", i === bestIdx);
+        });
+      };
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-mob-proj-filter") || "all";
+          filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          visibleCards = [];
+          cards.forEach((card) => {
+            const match = cat === "all" || card.getAttribute("data-mob-proj-cat") === cat;
+            card.classList.toggle("is-filtered-out", !match);
+            if (match) visibleCards.push(card);
+          });
+          track.scrollTo({ left: 0, behavior: "instant" });
+          updatePagination();
+        });
+      });
+
+      track.addEventListener(
+        "scroll",
+        () => {
+          if (scrollRaf === null) scrollRaf = window.requestAnimationFrame(updatePagination);
+        },
+        { passive: true }
+      );
+      updatePagination();
+    });
+
+    // 8. Mobile Project Detail Bottom Sheet
+    const projSheet = document.querySelector('[data-mob-proj-sheet="1"]');
+    if (projSheet && projSheet.dataset.mobBound !== "1") {
+      projSheet.dataset.mobBound = "1";
+      const metaEl = projSheet.querySelector('[data-mps-meta="1"]');
+      const titleEl = projSheet.querySelector('[data-mps-title="1"]');
+      const imgEl = projSheet.querySelector('[data-mps-img="1"]');
+      const taglineEl = projSheet.querySelector('[data-mps-tagline="1"]');
+      const summaryEl = projSheet.querySelector('[data-mps-summary="1"]');
+      const bulletsEl = projSheet.querySelector('[data-mps-bullets="1"]');
+      const tagsEl = projSheet.querySelector('[data-mps-tags="1"]');
+      const liveEl = projSheet.querySelector('[data-mps-live="1"]');
+      const ghEl = projSheet.querySelector('[data-mps-github="1"]');
+      const closeBtn = projSheet.querySelector('[data-mps-close="1"]');
+
+      const closeSheet = () => {
+        projSheet.classList.remove("is-open");
+        projSheet.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      };
+
+      document.addEventListener("click", (e) => {
+        const trigger = e.target && e.target.closest && e.target.closest("[data-mob-proj-open]");
+        if (!trigger) return;
+        const projId = trigger.getAttribute("data-mob-proj-open");
+        const store = document.querySelector(`[data-ms-store="${projId}"]`);
+        if (!store) return;
+
+        const txt = (sel) => store.querySelector(sel)?.textContent?.trim() || "";
+        const cat = txt('[data-ms-cat="1"]');
+        const dates = txt('[data-ms-dates="1"]');
+        const title = txt('[data-ms-title="1"]');
+        const tagline = txt('[data-ms-tagline="1"]');
+        const summary = txt('[data-ms-summary="1"]');
+        const imgSrc = txt('[data-ms-img="1"]');
+        const ghUrl = txt('[data-ms-github="1"]');
+        const liveUrl = txt('[data-ms-live="1"]');
+
+        if (metaEl) metaEl.textContent = `${cat.toUpperCase()} · ${dates.toUpperCase()}`;
+        if (titleEl) titleEl.textContent = title;
+        if (taglineEl) taglineEl.textContent = tagline;
+        if (summaryEl) summaryEl.textContent = summary;
+        if (imgEl && imgSrc) {
+          imgEl.setAttribute("src", imgSrc);
+          imgEl.setAttribute("alt", `${title} preview`);
+        }
+
+        if (bulletsEl) {
+          bulletsEl.innerHTML = "";
+          store.querySelectorAll('[data-ms-bullet="1"]').forEach((bNode) => {
+            const row = document.createElement("div");
+            row.className = "mob-sheet-bullet-row";
+            const dot = document.createElement("span");
+            dot.className = "mob-sheet-bullet-dot";
+            const text = document.createElement("span");
+            text.textContent = bNode.textContent || "";
+            row.appendChild(dot);
+            row.appendChild(text);
+            bulletsEl.appendChild(row);
+          });
+        }
+
+        if (tagsEl) {
+          tagsEl.innerHTML = "";
+          store.querySelectorAll('[data-ms-tag="1"]').forEach((tNode) => {
+            const pill = document.createElement("span");
+            pill.className = "mob-sheet-tag";
+            pill.textContent = tNode.textContent || "";
+            tagsEl.appendChild(pill);
+          });
+        }
+
+        if (liveEl) {
+          if (liveUrl) {
+            liveEl.setAttribute("href", liveUrl);
+            liveEl.style.display = "inline-flex";
+          } else {
+            liveEl.style.display = "none";
+          }
+        }
+        if (ghEl) {
+          if (ghUrl) {
+            ghEl.setAttribute("href", ghUrl);
+            ghEl.style.display = "inline-flex";
+          } else {
+            ghEl.style.display = "none";
+          }
+        }
+
+        projSheet.classList.add("is-open");
+        projSheet.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      });
+
+      if (closeBtn) closeBtn.addEventListener("click", closeSheet);
+      projSheet.addEventListener("click", (e) => {
+        if (e.target === projSheet) closeSheet();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && projSheet.classList.contains("is-open")) closeSheet();
+      });
+    }
+  }
+
   function bootAll() {
     initIntroSplash();
+    initMobileExperience();
     initAmbientCursor();
     initNavScrollSpy();
     initRotatingText();

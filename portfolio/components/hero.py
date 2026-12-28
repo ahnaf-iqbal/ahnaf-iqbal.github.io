@@ -363,14 +363,224 @@ def _intro_bento_card() -> rx.Component:
     )
 
 
+def _mobile_hero_card() -> rx.Component:
+    """Compact touch-native mobile Hero (<768px): 16:10 swipeable portraits + 3-col bento KPIs."""
+    total_photos = len(ABOUT_PHOTOS)
+
+    slides = [
+        rx.box(
+            rx.image(
+                src=photo["src"],
+                alt=f"Md. Ahnaf Iqbal — {photo['title']}",
+                loading="eager" if idx < 2 else "lazy",
+                width="100%",
+                height="100%",
+                object_fit="cover",
+                display="block",
+                style={
+                    "objectPosition": photo["object_position"],
+                },
+            ),
+            class_name="mobile-hero-slide",
+        )
+        for idx, photo in enumerate(ABOUT_PHOTOS)
+    ]
+
+    kpi_cells = [
+        rx.el.button(
+            rx.flex(
+                rx.text(
+                    stat["value"],
+                    font_family=styles.FONT_DISPLAY_SERIF,
+                    font_size="24px",
+                    font_weight="600",
+                    line_height="1.05",
+                    letter_spacing="-0.02em",
+                    color=styles.TEXT_PRIMARY,
+                ),
+                rx.icon("info", size=11, color=styles.TEXT_MUTED, style={"opacity": "0.65"}),
+                justify="between",
+                align="start",
+                width="100%",
+            ),
+            rx.text(
+                stat.get("short_label", stat["label"]),
+                font_family=styles.FONT_SANS,
+                font_size="11px",
+                font_weight="500",
+                line_height="1.3",
+                color=styles.TEXT_SECONDARY,
+                text_align="left",
+                margin_top="4px",
+            ),
+            type="button",
+            class_name="mobile-kpi-tile btn-press",
+            custom_attrs={
+                "data-kpi-trigger": "1",
+                "data-kpi-label": stat["label"],
+                "data-kpi-value": stat["value"],
+                "data-kpi-desc": stat["description"],
+                "aria-label": f"{stat['value']} {stat['label']} — tap for details",
+            },
+        )
+        for stat in PROFILE["hero_stats"]
+    ]
+
+    return rx.vstack(
+        # 16:10 swipeable 8-photo portrait card with overlaid status badge & counter
+        rx.box(
+            rx.box(
+                *slides,
+                class_name="mobile-hero-track",
+                custom_attrs={"data-mobile-hero-track": "1"},
+            ),
+            # Top-left status badge overlaid inside the frame
+            rx.flex(
+                rx.box(
+                    width="6px",
+                    height="6px",
+                    border_radius=styles.RADIUS_PILL,
+                    background="#34D399",
+                    box_shadow="0 0 8px rgba(52, 211, 153, 0.75)",
+                    flex_shrink="0",
+                ),
+                rx.text(
+                    "OPEN TO AI, DATA & R&D",
+                    font_family=styles.FONT_MONO,
+                    font_size="9.5px",
+                    font_weight="600",
+                    letter_spacing="0.08em",
+                    color="#F8FAFC",
+                    white_space="nowrap",
+                ),
+                align="center",
+                gap="6px",
+                class_name="mobile-hero-overlay-badge",
+            ),
+            # Bottom-right live slide counter (1 / 8)
+            rx.box(
+                rx.text(
+                    f"1 / {total_photos}",
+                    font_family=styles.FONT_MONO,
+                    font_size="10px",
+                    font_weight="600",
+                    color="#F8FAFC",
+                    custom_attrs={"data-mobile-hero-counter": "1"},
+                ),
+                class_name="mobile-hero-counter-pill",
+            ),
+            position="relative",
+            width="100%",
+            aspect_ratio="16 / 10",
+            border_radius="18px",
+            overflow="hidden",
+            border="1px solid",
+            border_color=styles.BORDER_SUBTLE,
+            background="#0D1614",
+        ),
+        # Compact Headline + Inline Rotating Tagline
+        rx.vstack(
+            rx.heading(
+                "Hi, I'm Ahnaf Iqbal",
+                as_="h1",
+                font_family=styles.FONT_SANS,
+                font_size="28px",
+                font_weight="700",
+                line_height="1.12",
+                letter_spacing="-0.03em",
+                color=styles.TEXT_PRIMARY,
+            ),
+            rx.text(
+                "Building ",
+                rx.el.span(
+                    "vision AI, full-stack & smart IoT systems",
+                    style={"color": styles.ACCENT, "fontWeight": "600"},
+                ),
+                " designed to solve real-world problems.",
+                font_family=styles.FONT_SANS,
+                font_size="14px",
+                line_height="1.5",
+                color=styles.TEXT_SECONDARY,
+            ),
+            spacing="2",
+            align="start",
+            width="100%",
+        ),
+        # Compact 2-button CTA Row + tiny social row
+        rx.flex(
+            rx.link(
+                rx.flex(
+                    rx.text("Explore Projects", font_size="13.5px", font_weight="600"),
+                    rx.icon("arrow-up-right", size=14),
+                    align="center",
+                    gap="6px",
+                ),
+                href="#projects",
+                class_name="btn-press hero-primary-cta",
+                display="inline-flex",
+                align_items="center",
+                justify_content="center",
+                flex="1",
+                padding="10px 16px",
+                border_radius=styles.RADIUS_PILL,
+                background=styles.ACCENT_SOLID_BG,
+                color=styles.ACCENT_SOLID_TEXT,
+                text_decoration="none",
+                white_space="nowrap",
+            ),
+            rx.link(
+                "About Me",
+                href="#about",
+                class_name="btn-press",
+                display="inline-flex",
+                align_items="center",
+                justify_content="center",
+                padding="10px 18px",
+                border_radius=styles.RADIUS_PILL,
+                background=styles.BUTTON_SECONDARY_BG,
+                color=styles.TEXT_PRIMARY,
+                border="1px solid",
+                border_color=styles.BUTTON_SECONDARY_BORDER,
+                font_size="13.5px",
+                font_weight="500",
+                text_decoration="none",
+                white_space="nowrap",
+            ),
+            align="center",
+            gap="10px",
+            width="100%",
+        ),
+        # 3-Column Horizontal Bento KPI Row (tap any tile for full explanation)
+        rx.grid(
+            *kpi_cells,
+            columns="3",
+            gap="8px",
+            width="100%",
+        ),
+        spacing="4",
+        align="start",
+        width="100%",
+        padding="16px",
+        border_radius=styles.RADIUS_CARD,
+        background=styles.BG_SURFACE,
+        backdrop_filter="blur(18px)",
+        border="1px solid",
+        border_color=styles.BORDER_SURFACE,
+        box_shadow=styles.SHADOW_CARD,
+        class_name="glass-panel mobile-hero-card",
+        display=rx.breakpoints(initial="flex", md="none"),
+    )
+
+
 def hero() -> rx.Component:
-    """Render the 2-column Hero (Full-frame 3D Photo Orbit left, Intro card right)."""
+    """Render the 2-column Hero on desktop/tablet and compact swipeable Hero on mobile."""
     return rx.el.section(
         rx.box(
+            _mobile_hero_card(),
             rx.box(
                 _photo_orbit_showcase(),
                 _intro_bento_card(),
-                display="grid",
+                display=rx.breakpoints(initial="none", md="grid"),
                 grid_template_columns=rx.breakpoints(
                     initial="1fr",
                     lg="minmax(0, 0.92fr) minmax(0, 1.18fr)",
@@ -386,6 +596,6 @@ def hero() -> rx.Component:
         id="home",
         scroll_margin_top="88px",
         width="100%",
-        padding_top=rx.breakpoints(initial="88px", md="104px"),
-        padding_x=rx.breakpoints(initial="16px", md="24px"),
+        padding_top=rx.breakpoints(initial="74px", md="104px"),
+        padding_x=rx.breakpoints(initial="14px", md="24px"),
     )

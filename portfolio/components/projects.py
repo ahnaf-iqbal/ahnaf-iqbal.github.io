@@ -3,7 +3,7 @@
 import reflex as rx
 
 from portfolio import styles
-from portfolio.data import PROJECTS
+from portfolio.data import MOBILE_PROJECT_FILTERS, PROJECTS
 
 
 def _stack_tag(tag: str) -> rx.Component:
@@ -1594,8 +1594,485 @@ def _sticky_project_card(project: dict, idx: int, total: int) -> rx.Component:
     )
 
 
+def _mobile_filter_key(project: dict) -> str:
+    cat = project.get("category", "")
+    if cat in ("software", "web"):
+        return "fullstack"
+    return cat or "ai"
+
+
+def _mobile_preview_info(project: dict) -> tuple[str, bool, str]:
+    """Return (image_src, is_light_diagram, badge_text) for the mobile swipe card."""
+    if project.get("demo_poster"):
+        return project["demo_poster"], False, "AI VIDEO DEMO"
+    if project.get("apparatus_compare"):
+        return project["apparatus_compare"]["local_src"], False, "LOCAL HARDWARE"
+    if project.get("live_walkthrough"):
+        return project["live_walkthrough"]["slides"][0]["src"], False, "LIVE WEB APP"
+    if project.get("shelf_scanner"):
+        return project["shelf_scanner"]["slides"][0]["src"], False, "FIELD AUDIT"
+    if project.get("animated_svg"):
+        return project["animated_svg"], True, "R&D CASE STUDY"
+    return project.get("thumbnail", ""), False, "LIVE PREVIEW"
+
+
+def _mobile_project_card(project: dict, idx: int, total: int) -> rx.Component:
+    """Render one crisp 84%-width swipeable project card for mobile (<768px)."""
+    filter_key = _mobile_filter_key(project)
+    preview_src, is_diagram, badge_label = _mobile_preview_info(project)
+    has_case_study = bool(project.get("case_study"))
+    github_url = project.get("github_url", "")
+    live_url = project.get("live_url", "")
+    top_tags = project["tags"][:3]
+
+    # Store full details on hidden JSON-free data elements so the Bottom Sheet opens cleanly
+    primary_cta = (
+        rx.el.button(
+            "Read Case Study",
+            type="button",
+            class_name="mob-proj-primary-btn btn-press",
+            custom_attrs={"data-case-open": project["id"]},
+        )
+        if has_case_study
+        else rx.el.button(
+            "Details & Demo",
+            type="button",
+            class_name="mob-proj-primary-btn btn-press",
+            custom_attrs={"data-mob-proj-open": project["id"]},
+        )
+    )
+
+    secondary_cta = (
+        rx.link(
+            rx.flex(
+                rx.text("Live App", font_size="12.5px", font_weight="600"),
+                rx.icon("arrow-up-right", size=13),
+                align="center",
+                gap="4px",
+            ),
+            href=live_url,
+            is_external=True,
+            underline="none",
+            class_name="mob-proj-sec-btn btn-press",
+        )
+        if live_url
+        else (
+            rx.link(
+                "GitHub",
+                href=github_url,
+                is_external=True,
+                underline="none",
+                class_name="mob-proj-sec-btn btn-press",
+            )
+            if github_url
+            else rx.fragment()
+        )
+    )
+
+    return rx.vstack(
+        # 16:10 Visual preview with overlaid LIVE PREVIEW pill
+        rx.box(
+            rx.image(
+                src=preview_src,
+                alt=f"{project['title']} preview",
+                width="100%",
+                height="100%",
+                object_fit="contain" if is_diagram else "cover",
+                display="block",
+                loading="eager" if idx < 2 else "lazy",
+            ),
+            rx.flex(
+                rx.box(
+                    width="6px",
+                    height="6px",
+                    border_radius=styles.RADIUS_PILL,
+                    background="#34D399",
+                    box_shadow="0 0 8px rgba(52, 211, 153, 0.75)",
+                    flex_shrink="0",
+                ),
+                rx.text(
+                    badge_label,
+                    font_family=styles.FONT_MONO,
+                    font_size="9px",
+                    font_weight="600",
+                    letter_spacing="0.08em",
+                    color="#F8FAFC",
+                    white_space="nowrap",
+                ),
+                align="center",
+                gap="5px",
+                class_name="mob-proj-media-badge",
+            ),
+            position="relative",
+            width="100%",
+            aspect_ratio="16 / 10",
+            border_radius="14px",
+            overflow="hidden",
+            border="1px solid",
+            border_color=styles.BORDER_SUBTLE,
+            background="#F4EFE6" if is_diagram else "#090E1A",
+            padding="6px" if is_diagram else "0",
+        ),
+        # Index + Category Kicker
+        rx.text(
+            f"{project['index']} / {str(total).zfill(2)} · {project['category_label'].upper()}",
+            font_family=styles.FONT_MONO,
+            font_size="10px",
+            font_weight="600",
+            letter_spacing="0.1em",
+            color=styles.ACCENT,
+            white_space="nowrap",
+            overflow="hidden",
+            text_overflow="ellipsis",
+            width="100%",
+        ),
+        # Title & 1-line hook
+        rx.vstack(
+            rx.heading(
+                project["title"],
+                as_="h3",
+                font_family=styles.FONT_SANS,
+                font_size="19px",
+                font_weight="700",
+                line_height="1.18",
+                letter_spacing="-0.02em",
+                color=styles.TEXT_PRIMARY,
+            ),
+            rx.text(
+                project["tagline"],
+                class_name="mob-proj-hook",
+                font_family=styles.FONT_SANS,
+                font_size="13px",
+                line_height="1.48",
+                color=styles.TEXT_SECONDARY,
+            ),
+            spacing="1",
+            align="start",
+            width="100%",
+        ),
+        # Top 3 tech pills
+        rx.flex(
+            *[
+                rx.box(
+                    rx.text(
+                        tag,
+                        font_family=styles.FONT_MONO,
+                        font_size="9.5px",
+                        font_weight="500",
+                        color=styles.TEXT_SECONDARY,
+                        white_space="nowrap",
+                    ),
+                    padding="3px 8px",
+                    border_radius=styles.RADIUS_TAG,
+                    background=styles.BG_SURFACE,
+                    border="1px solid",
+                    border_color=styles.BORDER_SUBTLE,
+                )
+                for tag in top_tags
+            ],
+            wrap="wrap",
+            gap="5px",
+            width="100%",
+        ),
+        # Action buttons
+        rx.flex(
+            primary_cta,
+            secondary_cta,
+            align="center",
+            gap="8px",
+            width="100%",
+            margin_top="auto",
+            padding_top="4px",
+        ),
+        # Hidden structured data for mobile Bottom Sheet
+        rx.box(
+            rx.text(project["summary"], custom_attrs={"data-ms-summary": "1"}),
+            rx.text(project["dates"], custom_attrs={"data-ms-dates": "1"}),
+            rx.text(project["category_label"], custom_attrs={"data-ms-cat": "1"}),
+            rx.text(project["title"], custom_attrs={"data-ms-title": "1"}),
+            rx.text(project["tagline"], custom_attrs={"data-ms-tagline": "1"}),
+            rx.text(preview_src, custom_attrs={"data-ms-img": "1"}),
+            rx.text(github_url, custom_attrs={"data-ms-github": "1"}),
+            rx.text(live_url, custom_attrs={"data-ms-live": "1"}),
+            *[
+                rx.text(h, custom_attrs={"data-ms-bullet": "1"})
+                for h in project["highlights"]
+            ],
+            *[
+                rx.text(t, custom_attrs={"data-ms-tag": "1"})
+                for t in project["tags"]
+            ],
+            display="none",
+            custom_attrs={"data-ms-store": project["id"]},
+        ),
+        spacing="3",
+        align="start",
+        class_name="mob-proj-card",
+        custom_attrs={
+            "data-mob-proj-card": str(idx),
+            "data-mob-proj-cat": filter_key,
+            "data-mob-proj-id": project["id"],
+        },
+    )
+
+
+def _mobile_project_detail_sheet() -> rx.Component:
+    """Native slide-up Bottom Sheet displaying full summary, 3 bullets, preview & links on mobile."""
+    return rx.box(
+        rx.box(
+            rx.box(class_name="mobile-sheet-handle", custom_attrs={"aria-hidden": "true"}),
+            rx.flex(
+                rx.vstack(
+                    rx.text(
+                        "",
+                        font_family=styles.FONT_MONO,
+                        font_size="10px",
+                        font_weight="600",
+                        letter_spacing="0.14em",
+                        color=styles.ACCENT,
+                        custom_attrs={"data-mps-meta": "1"},
+                    ),
+                    rx.text(
+                        "",
+                        font_family=styles.FONT_DISPLAY_SERIF,
+                        font_size="24px",
+                        font_weight="500",
+                        line_height="1.15",
+                        color=styles.TEXT_PRIMARY,
+                        custom_attrs={"data-mps-title": "1"},
+                    ),
+                    spacing="1",
+                    align="start",
+                    flex="1",
+                    min_width="0",
+                ),
+                rx.el.button(
+                    rx.icon("x", size=16),
+                    type="button",
+                    aria_label="Close project details",
+                    class_name="mobile-sheet-close",
+                    custom_attrs={"data-mps-close": "1"},
+                ),
+                justify="between",
+                align="start",
+                gap="12px",
+                width="100%",
+                padding_bottom="12px",
+                border_bottom="1px solid",
+                border_color=styles.BORDER_SUBTLE,
+            ),
+            rx.vstack(
+                rx.box(
+                    rx.image(
+                        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+                        alt="Project preview",
+                        width="100%",
+                        height="100%",
+                        object_fit="contain",
+                        display="block",
+                        custom_attrs={"data-mps-img": "1"},
+                    ),
+                    width="100%",
+                    aspect_ratio="16 / 10",
+                    border_radius="14px",
+                    overflow="hidden",
+                    border="1px solid",
+                    border_color=styles.BORDER_SUBTLE,
+                    background="#0D1420",
+                    padding="4px",
+                ),
+                rx.text(
+                    "",
+                    font_family=styles.FONT_DISPLAY_SERIF,
+                    font_style="italic",
+                    font_size="16px",
+                    line_height="1.35",
+                    color=styles.ACCENT,
+                    custom_attrs={"data-mps-tagline": "1"},
+                ),
+                rx.text(
+                    "",
+                    class_name="body-pretty",
+                    font_family=styles.FONT_SANS,
+                    font_size="14px",
+                    line_height="1.6",
+                    color=styles.TEXT_SECONDARY,
+                    custom_attrs={"data-mps-summary": "1"},
+                ),
+                rx.vstack(
+                    spacing="2",
+                    align="start",
+                    width="100%",
+                    custom_attrs={"data-mps-bullets": "1"},
+                ),
+                rx.flex(
+                    wrap="wrap",
+                    gap="6px",
+                    width="100%",
+                    custom_attrs={"data-mps-tags": "1"},
+                ),
+                rx.flex(
+                    rx.link(
+                        rx.flex(
+                            rx.text("Live App", font_size="13px", font_weight="600"),
+                            rx.icon("arrow-up-right", size=14),
+                            align="center",
+                            gap="6px",
+                        ),
+                        href="#",
+                        is_external=True,
+                        underline="none",
+                        class_name="mob-proj-primary-btn btn-press",
+                        custom_attrs={"data-mps-live": "1"},
+                    ),
+                    rx.link(
+                        rx.flex(
+                            rx.text("View on GitHub", font_size="13px", font_weight="600"),
+                            rx.icon("arrow-up-right", size=14),
+                            align="center",
+                            gap="6px",
+                        ),
+                        href="#",
+                        is_external=True,
+                        underline="none",
+                        class_name="mob-proj-sec-btn btn-press",
+                        custom_attrs={"data-mps-github": "1"},
+                    ),
+                    align="center",
+                    gap="10px",
+                    width="100%",
+                    padding_top="4px",
+                ),
+                spacing="3",
+                align="start",
+                width="100%",
+                padding_top="14px",
+                max_height="68vh",
+                overflow_y="auto",
+            ),
+            class_name="mobile-sheet-panel",
+            custom_attrs={"data-sheet-panel": "1"},
+        ),
+        class_name="mobile-sheet-backdrop",
+        custom_attrs={
+            "data-mob-proj-sheet": "1",
+            "role": "dialog",
+            "aria-modal": "true",
+            "aria-label": "Project details",
+            "aria-hidden": "true",
+        },
+    )
+
+
+def _mobile_projects_view(total: int) -> rx.Component:
+    """Mobile (<768px) Selected Work: scrollable category chips + 84vw horizontal snap-carousel."""
+    return rx.box(
+        rx.vstack(
+            rx.vstack(
+                rx.hstack(
+                    rx.box(width="18px", height="1px", background=styles.ACCENT),
+                    rx.text(
+                        "04 · SELECTED WORK",
+                        font_family=styles.FONT_MONO,
+                        font_size="10.5px",
+                        font_weight="600",
+                        letter_spacing="0.16em",
+                        color=styles.ACCENT,
+                    ),
+                    align="center",
+                    spacing="2",
+                ),
+                rx.heading(
+                    "Projects built to ",
+                    rx.text.span(
+                        "solve real problems.",
+                        font_family=styles.FONT_DISPLAY_SERIF,
+                        font_style="italic",
+                        font_weight="400",
+                        color=styles.ACCENT,
+                    ),
+                    as_="h2",
+                    font_family=styles.FONT_SANS,
+                    font_size="27px",
+                    font_weight="700",
+                    line_height="1.1",
+                    letter_spacing="-0.03em",
+                    color=styles.TEXT_PRIMARY,
+                ),
+                spacing="2",
+                align="start",
+                width="100%",
+            ),
+            # Scrollable Category Filter Chips
+            rx.flex(
+                *[
+                    rx.el.button(
+                        f["label"],
+                        type="button",
+                        class_name="mob-filter-chip is-active" if idx == 0 else "mob-filter-chip",
+                        custom_attrs={"data-mob-proj-filter": f["id"]},
+                    )
+                    for idx, f in enumerate(MOBILE_PROJECT_FILTERS)
+                ],
+                class_name="mob-filter-bar",
+                width="100%",
+            ),
+            # 84vw Horizontal Snap-Carousel (next card peeks in from the right edge)
+            rx.box(
+                *[_mobile_project_card(project, idx, total) for idx, project in enumerate(PROJECTS)],
+                class_name="mob-proj-track",
+                custom_attrs={"data-mob-proj-track": "1"},
+            ),
+            # Pagination Indicator (01 / 11 + live dots)
+            rx.flex(
+                rx.text(
+                    f"01 / {str(total).zfill(2)}",
+                    font_family=styles.FONT_MONO,
+                    font_size="11px",
+                    font_weight="600",
+                    color=styles.TEXT_SECONDARY,
+                    custom_attrs={"data-mob-proj-counter": "1"},
+                ),
+                rx.flex(
+                    *[
+                        rx.el.span(
+                            class_name="mob-proj-dot is-active" if idx == 0 else "mob-proj-dot",
+                            custom_attrs={"data-mob-proj-dot": str(idx)},
+                        )
+                        for idx in range(total)
+                    ],
+                    align="center",
+                    gap="5px",
+                    custom_attrs={"data-mob-proj-dots": "1"},
+                ),
+                align="center",
+                justify="center",
+                gap="10px",
+                width="100%",
+                padding_top="2px",
+            ),
+            spacing="4",
+            align="start",
+            width="100%",
+        ),
+        max_width=styles.MAX_CONTENT_WIDTH,
+        margin_x="auto",
+        padding="18px",
+        border_radius=styles.RADIUS_CARD,
+        background=styles.BG_SURFACE,
+        backdrop_filter="blur(18px)",
+        border="1px solid",
+        border_color=styles.BORDER_SURFACE,
+        box_shadow=styles.SHADOW_CARD,
+        class_name="glass-panel",
+        width="100%",
+        display=rx.breakpoints(initial="block", md="none"),
+        custom_attrs={"data-mob-projects": "1"},
+    )
+
+
 def projects_section() -> rx.Component:
-    """Render the dfyzen-inspired Projects header and scroll-driven sticky stacking deck."""
+    """Render the Projects section (horizontal swipe carousel on mobile, sticky stacking deck on desktop)."""
     total = len(PROJECTS)
 
     header_card = rx.box(
@@ -1770,6 +2247,7 @@ def projects_section() -> rx.Component:
     ]
 
     return rx.el.section(
+        _mobile_projects_view(total),
         rx.vstack(
             header_card,
             deck,
@@ -1778,10 +2256,12 @@ def projects_section() -> rx.Component:
             width="100%",
             max_width=styles.MAX_CONTENT_WIDTH,
             margin_x="auto",
+            display=rx.breakpoints(initial="none", md="flex"),
         ),
+        _mobile_project_detail_sheet(),
         *case_modals,
         id="projects",
         scroll_margin_top="88px",
         width="100%",
-        padding_x=rx.breakpoints(initial="16px", md="24px"),
+        padding_x=rx.breakpoints(initial="14px", md="24px"),
     )

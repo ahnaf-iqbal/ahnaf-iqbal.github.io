@@ -402,8 +402,258 @@ def _activity_card(item: dict, idx: int, is_last: bool) -> rx.Component:
     )
 
 
+def _mobile_activity_pane(item: dict, idx: int) -> rx.Component:
+    """Render one synced mobile Extracurricular role card with swipeable photos & collapsible bullets."""
+    photos = item["photos"]
+    total_photos = len(photos)
+    bullet_count = len(item["bullets"])
+    first_short = photos[0]["title"].split("—")[0].strip()
+    logo_src = rx.color_mode_cond(
+        light=item["logo"],
+        dark=item.get("logo_dark", item["logo"]),
+    )
+
+    return rx.vstack(
+        rx.box(
+            rx.box(
+                *[
+                    rx.box(
+                        rx.image(
+                            src=p["src"],
+                            alt=p["title"],
+                            width="100%",
+                            height="100%",
+                            object_fit="cover",
+                            display="block",
+                            loading="lazy" if idx > 0 or p_idx > 0 else "eager",
+                            custom_attrs={
+                                "data-cert-trigger": "1",
+                                "data-cert-src": p["src"],
+                                "data-cert-title": p["title"],
+                                "data-cert-issuer": p["caption"],
+                            },
+                        ),
+                        class_name="mob-photo-slide",
+                        custom_attrs={
+                            "data-slide-short": p["title"].split("—")[0].strip(),
+                        },
+                    )
+                    for p_idx, p in enumerate(photos)
+                ],
+                class_name="mob-photo-track",
+                custom_attrs={"data-mob-photo-track": "1"},
+            ),
+            rx.box(
+                rx.text(
+                    f"1 / {total_photos} · {first_short}",
+                    font_family=styles.FONT_MONO,
+                    font_size="10px",
+                    font_weight="600",
+                    color="#F8FAFC",
+                    white_space="nowrap",
+                    overflow="hidden",
+                    text_overflow="ellipsis",
+                    max_width="250px",
+                    custom_attrs={"data-mob-photo-label": "1"},
+                ),
+                class_name="mob-photo-counter-pill",
+            ),
+            position="relative",
+            width="100%",
+            aspect_ratio="16 / 10",
+            border_radius="14px",
+            overflow="hidden",
+            border="1px solid",
+            border_color=styles.BORDER_SUBTLE,
+            background="#090E1A",
+        ),
+        rx.flex(
+            rx.image(
+                src=logo_src,
+                alt=f"{item['organization']} logo",
+                height="32px",
+                width="auto",
+                max_width=item.get("logo_max_width", "44px"),
+                object_fit="contain",
+                flex_shrink="0",
+            ),
+            rx.vstack(
+                rx.heading(
+                    item["role"],
+                    as_="h3",
+                    font_family=styles.FONT_SANS,
+                    font_size="17px",
+                    font_weight="700",
+                    line_height="1.2",
+                    letter_spacing="-0.02em",
+                    color=styles.TEXT_PRIMARY,
+                ),
+                rx.text(
+                    f"{item['organization']} · {item['period'].split('·')[0].strip()}",
+                    font_family=styles.FONT_SANS,
+                    font_size="12px",
+                    color=styles.TEXT_SECONDARY,
+                ),
+                spacing="0",
+                align="start",
+                flex="1",
+                min_width="0",
+            ),
+            align="center",
+            gap="10px",
+            width="100%",
+        ),
+        rx.flex(
+            rx.box(
+                width="6px",
+                height="6px",
+                border_radius=styles.RADIUS_PILL,
+                background=styles.ACCENT,
+                flex_shrink="0",
+            ),
+            rx.text(
+                item.get("headline_metric", item["period"]),
+                font_family=styles.FONT_SANS,
+                font_size="12.5px",
+                font_weight="600",
+                color=styles.ACCENT,
+            ),
+            align="center",
+            gap="8px",
+            width="100%",
+            class_name="mob-metric-pill",
+        ),
+        rx.text(
+            item.get("mobile_summary", item["bullets"][0]),
+            font_family=styles.FONT_SANS,
+            font_size="13.5px",
+            line_height="1.55",
+            color=styles.TEXT_SECONDARY,
+            width="100%",
+        ),
+        rx.box(
+            rx.el.button(
+                rx.text(
+                    f"Key Highlights ({bullet_count})",
+                    font_family=styles.FONT_SANS,
+                    font_size="13px",
+                    font_weight="600",
+                    color=styles.TEXT_PRIMARY,
+                ),
+                rx.box(
+                    rx.icon("chevron-down", size=15),
+                    class_name="mob-acc-chevron",
+                    color=styles.TEXT_MUTED,
+                ),
+                type="button",
+                class_name="mob-acc-trigger",
+                custom_attrs={"data-mob-acc-btn": "1", "aria-expanded": "false"},
+            ),
+            rx.vstack(
+                *[
+                    rx.flex(
+                        rx.box(
+                            width="5px",
+                            height="5px",
+                            border_radius=styles.RADIUS_PILL,
+                            background=styles.ACCENT,
+                            margin_top="7px",
+                            flex_shrink="0",
+                        ),
+                        rx.text(
+                            b,
+                            font_family=styles.FONT_SANS,
+                            font_size="13px",
+                            line_height="1.58",
+                            color=styles.TEXT_SECONDARY,
+                        ),
+                        align="start",
+                        gap="8px",
+                    )
+                    for b in item["bullets"]
+                ],
+                spacing="2",
+                align="start",
+                width="100%",
+                class_name="mob-acc-body is-collapsed",
+                custom_attrs={"data-mob-acc-body": "1"},
+            ),
+            width="100%",
+            class_name="mob-acc-wrap",
+        ),
+        rx.flex(
+            *[_tag_pill(tag) for tag in item["tags"]],
+            wrap="wrap",
+            gap="6px",
+            width="100%",
+        ),
+        spacing="3",
+        align="start",
+        width="100%",
+        padding="14px",
+        border_radius="18px",
+        background=styles.BG_SURFACE_INNER,
+        border="1px solid",
+        border_color=styles.BORDER_SUBTLE,
+        class_name="mob-tab-pane is-active" if idx == 0 else "mob-tab-pane",
+        custom_attrs={"data-mob-tab-pane": str(idx)},
+    )
+
+
+def _mobile_extracurricular_view() -> rx.Component:
+    """Compact mobile Extracurricular (<768px): 4-role segmented tabs + single active card."""
+    return rx.vstack(
+        rx.vstack(
+            rx.text(
+                EXTRACURRICULAR_HEADER["kicker"],
+                font_family=styles.FONT_MONO,
+                font_size="10.5px",
+                font_weight="600",
+                letter_spacing="0.16em",
+                color=styles.ACCENT,
+            ),
+            rx.heading(
+                EXTRACURRICULAR_HEADER["title"],
+                as_="h2",
+                font_family=styles.FONT_DISPLAY_SERIF,
+                font_size="28px",
+                font_weight="500",
+                line_height="1.12",
+                letter_spacing="-0.02em",
+                color=styles.TEXT_PRIMARY,
+            ),
+            spacing="1",
+            align="start",
+            width="100%",
+        ),
+        # 4-role Segmented Pill Bar
+        rx.flex(
+            *[
+                rx.el.button(
+                    item["short_tab"],
+                    type="button",
+                    class_name="mob-seg-btn is-active" if idx == 0 else "mob-seg-btn",
+                    custom_attrs={"data-mob-tab-btn": str(idx)},
+                )
+                for idx, item in enumerate(EXTRACURRICULAR)
+            ],
+            class_name="mob-seg-track mob-seg-scroll",
+            width="100%",
+        ),
+        rx.box(
+            *[_mobile_activity_pane(item, idx) for idx, item in enumerate(EXTRACURRICULAR)],
+            width="100%",
+        ),
+        spacing="4",
+        align="start",
+        width="100%",
+        display=rx.breakpoints(initial="flex", md="none"),
+        custom_attrs={"data-mob-tab-group": "extracurricular"},
+    )
+
+
 def extracurricular_section() -> rx.Component:
-    """Render the enclosed Extracurricular section with top-right photo frame & full-width timeline."""
+    """Render the enclosed Extracurricular section (segmented tabs on mobile, timeline on desktop)."""
     total = len(EXTRACURRICULAR)
 
     header_left = rx.vstack(
@@ -470,6 +720,7 @@ def extracurricular_section() -> rx.Component:
 
     return rx.el.section(
         rx.box(
+            _mobile_extracurricular_view(),
             rx.vstack(
                 header_row,
                 rx.vstack(
@@ -531,10 +782,11 @@ def extracurricular_section() -> rx.Component:
                 spacing="7",
                 align="start",
                 width="100%",
+                display=rx.breakpoints(initial="none", md="flex"),
             ),
             max_width=styles.MAX_CONTENT_WIDTH,
             margin_x="auto",
-            padding=rx.breakpoints(initial="24px", md="36px"),
+            padding=rx.breakpoints(initial="18px", md="36px"),
             border_radius=styles.RADIUS_CARD,
             background=styles.BG_SURFACE,
             backdrop_filter="blur(18px)",
@@ -553,6 +805,6 @@ def extracurricular_section() -> rx.Component:
         id="extracurricular",
         scroll_margin_top="88px",
         width="100%",
-        padding_x=rx.breakpoints(initial="16px", md="24px"),
+        padding_x=rx.breakpoints(initial="14px", md="24px"),
         custom_attrs={"data-ec-section": "1"},
     )

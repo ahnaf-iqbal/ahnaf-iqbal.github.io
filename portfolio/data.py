@@ -51,6 +51,7 @@ PROFILE = {
     "hero_stats": [
         {
             "label": "STUDENTS TUTORED",
+            "short_label": "Students Tutored",
             "value": "500+",
             "accent_suffix": "",
             "highlighted": False,
@@ -62,6 +63,7 @@ PROFILE = {
         },
         {
             "label": "R&D COST REDUCTION",
+            "short_label": "R&D Cost Cut",
             "value": "65%",
             "accent_suffix": "",
             "highlighted": False,
@@ -73,6 +75,7 @@ PROFILE = {
         },
         {
             "label": "CERTIFICATIONS",
+            "short_label": "Certifications",
             "value": "23",
             "accent_suffix": "",
             "highlighted": False,
@@ -200,6 +203,25 @@ ABOUT_PHOTOS: list[dict[str, str]] = [
         "title": "Unilever Bangladesh",
         "caption": "ULIP R&D Internship · Dhaka",
     },
+]
+
+MOBILE_PROJECT_FILTERS: list[dict[str, str]] = [
+    {"id": "all", "label": "All (11)"},
+    {"id": "ai", "label": "AI & Vision"},
+    {"id": "rd", "label": "Unilever R&D"},
+    {"id": "robotics", "label": "IoT & Hardware"},
+    {"id": "fullstack", "label": "Full-Stack / 3D"},
+]
+
+MOBILE_DRAWER_SECTIONS: list[dict[str, str]] = [
+    {"num": "01", "label": "Experience", "href": "#experience"},
+    {"num": "02", "label": "Extracurricular", "href": "#extracurricular"},
+    {"num": "03", "label": "Education", "href": "#education"},
+    {"num": "04", "label": "Selected Work", "href": "#projects"},
+    {"num": "05", "label": "Skills & Certs", "href": "#skills"},
+    {"num": "06", "label": "Beyond Work", "href": "#hobbies"},
+    {"num": "07", "label": "About", "href": "#about"},
+    {"num": "08", "label": "Contact", "href": "#contact"},
 ]
 
 PROJECTS: list[dict] = [
@@ -857,6 +879,8 @@ EXPERIENCE: list[dict] = [
                 "caption": "17 Sep 2026 · Photo: Sheikh Prome Akther",
             },
         ],
+        "headline_metric": "65% Lab Equipment Cost Reduction",
+        "mobile_summary": "Built local lab prototypes, streamlined compliance & created GenAI product demos.",
         "overview": (
             "Supported the Personal Care division by streamlining technical compliance "
             "records, building low-cost lab prototypes, and creating GenAI product demos."
@@ -893,6 +917,8 @@ EXPERIENCE: list[dict] = [
                 "caption": "BRAC University CSE · Consultation & lab mentoring hours",
             },
         ],
+        "headline_metric": "500+ CSE Students Guided",
+        "mobile_summary": "Mentored undergraduates across 3 semesters in Digital Logic Design labs & debugging.",
         "overview": (
             "Guided 500+ CSE undergraduates across three semesters through complex "
             "core engineering coursework, labs, and debugging."
@@ -943,6 +969,8 @@ EXTRACURRICULAR: list[dict] = [
                 "caption": "Photo: BUESC",
             },
         ],
+        "headline_metric": "20+ Member Creative Team Directed",
+        "mobile_summary": "Directed tournament media campaigns & executive communications for BRACU Esports Club.",
         "bullets": [
             "Directed a 20+ member content creation team, ensuring consistent messaging and on-time campaign delivery.",
             "Produced promotional media for gaming tournaments and online events to drive campus engagement.",
@@ -973,6 +1001,8 @@ EXTRACURRICULAR: list[dict] = [
                 "caption": "12 Sep 2019 · Photo: RCPC",
             },
         ],
+        "headline_metric": "National Exhibition · Shadhin 92.4 FM",
+        "mobile_summary": "Led RCPC club operations, NPCE 2019 curation & live radio media outreach.",
         "bullets": [
             "Led club operations and spearheaded curation for the National Photography Competition & Exhibition (NPCE 2019).",
             "Represented the exhibition panel on a live promotional broadcast for Shadhin 92.4 FM.",
@@ -997,6 +1027,8 @@ EXTRACURRICULAR: list[dict] = [
                 "caption": "Featured student photographer · Bangla Initiator × Prayasam",
             },
         ],
+        "headline_metric": "Dhaka & Kolkata Photojournalism Feature",
+        "mobile_summary": "Delivered photojournalism & editorial coverage for Bangla Initiator NewsLab.",
         "bullets": [
             "Documented local events and community stories for the Bangla Initiator Community NewsLab.",
             "Delivered photojournalism and editorial features aligned with tight newsroom deadlines.",
@@ -1036,6 +1068,8 @@ EXTRACURRICULAR: list[dict] = [
                 "caption": "Press clipping: Naya Diganta",
             },
         ],
+        "headline_metric": "Official Photographer · 4 Campaigns",
+        "mobile_summary": "Documented charity relief drives & GREEN #TeamTrees planting initiatives.",
         "bullets": [
             "Supported Warmth for Everyone (Winter 2016–2017), Iftar for Everyone '17 & Eid for Everyone social outreach campaigns.",
             "Joined local execution for the GREEN #TeamTrees tree-planting initiative.",

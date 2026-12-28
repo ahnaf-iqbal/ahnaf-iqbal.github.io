@@ -8,6 +8,7 @@ from portfolio.components.extracurricular import extracurricular_section
 from portfolio.components.hero import hero
 from portfolio.components.hobbies import hobbies_section
 from portfolio.components.intro_splash import intro_splash
+from portfolio.components.mobile_dock import mobile_dock
 from portfolio.components.music import music_section
 from portfolio.components.navbar import navbar
 from portfolio.components.photography import photography_section
@@ -20,6 +21,7 @@ from portfolio.components.skills_certs import (
 
 __all__ = [
     "intro_splash",
+    "mobile_dock",
     "navbar",
     "hero",
     "about_section",
