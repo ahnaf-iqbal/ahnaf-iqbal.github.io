@@ -637,6 +637,12 @@ def _mobile_experience_view() -> rx.Component:
             class_name="mob-seg-track",
             width="100%",
         ),
+        rx.el.div(
+            rx.el.span("←", aria_hidden="true"),
+            rx.el.span("TAP TO SWITCH"),
+            rx.el.span("→", aria_hidden="true"),
+            class_name="mob-switch-hint",
+        ),
         # Active Role Pane (only 1 visible at a time)
         rx.box(
             *[_mobile_experience_pane(item, idx) for idx, item in enumerate(EXPERIENCE)],

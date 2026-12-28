@@ -121,17 +121,131 @@ def about_section() -> rx.Component:
         background=styles.BG_SURFACE_INNER,
     )
 
+    desktop_cards = rx.vstack(
+        *[_editorial_card(card) for card in ABOUT["cards"]],
+        spacing="4",
+        width="100%",
+        display=rx.breakpoints(initial="none", md="flex"),
+    )
+
+    how_i_work_items = [
+        ("cpu", "Applied AI", "Vision & ML pipelines"),
+        ("wrench", "Frugal R&D", "Fast hardware builds"),
+        ("app-window", "Full-Stack", "End-to-end web apps"),
+        ("users", "Mentorship", "500+ students guided"),
+    ]
+
+    mobile_how_i_work = rx.vstack(
+        rx.text(
+            "HOW I WORK",
+            font_family=styles.FONT_MONO,
+            font_size="10.5px",
+            font_weight="600",
+            letter_spacing="0.16em",
+            color=styles.TEXT_MUTED,
+        ),
+        rx.grid(
+            *[
+                rx.vstack(
+                    rx.box(
+                        rx.icon(icon_name, size=18, color=styles.ACCENT),
+                        class_name="mob-how-work-icon",
+                    ),
+                    rx.text(
+                        title,
+                        font_family=styles.FONT_SANS,
+                        font_size="14px",
+                        font_weight="600",
+                        line_height="1.25",
+                        letter_spacing="-0.01em",
+                        color=styles.TEXT_PRIMARY,
+                        margin_top="4px",
+                    ),
+                    rx.text(
+                        desc,
+                        font_family=styles.FONT_SANS,
+                        font_size="11.5px",
+                        line_height="1.35",
+                        color=styles.TEXT_MUTED,
+                    ),
+                    spacing="1",
+                    align="start",
+                    width="100%",
+                    class_name="mob-how-work-card",
+                )
+                for icon_name, title, desc in how_i_work_items
+            ],
+            columns="2",
+            gap="10px",
+            width="100%",
+        ),
+        spacing="2",
+        align="start",
+        width="100%",
+    )
+
+    mobile_story_accordion = rx.box(
+        rx.el.button(
+            rx.vstack(
+                rx.text(
+                    "Read Full Story (2 min)",
+                    font_family=styles.FONT_SANS,
+                    font_size="14.5px",
+                    font_weight="600",
+                    letter_spacing="-0.01em",
+                    color=styles.TEXT_PRIMARY,
+                ),
+                rx.text(
+                    "What I care about · Current direction",
+                    font_family=styles.FONT_SANS,
+                    font_size="12px",
+                    color=styles.TEXT_MUTED,
+                ),
+                spacing="0",
+                align="start",
+                text_align="left",
+            ),
+            rx.box(
+                rx.icon("chevron-down", size=18, color=styles.TEXT_SECONDARY),
+                class_name="mob-acc-chevron",
+            ),
+            type="button",
+            class_name="mob-acc-trigger mob-about-story-trigger",
+            custom_attrs={
+                "data-mob-acc-btn": "1",
+                "aria-expanded": "false",
+            },
+        ),
+        rx.box(
+            rx.vstack(
+                *[_editorial_card(card) for card in ABOUT["cards"]],
+                spacing="3",
+                width="100%",
+            ),
+            class_name="mob-acc-body mob-about-story-body is-collapsed",
+            custom_attrs={"data-mob-acc-body": "1"},
+        ),
+        class_name="mob-acc-wrap mob-about-story-wrap",
+        width="100%",
+    )
+
+    mobile_about_body = rx.vstack(
+        mobile_how_i_work,
+        mobile_story_accordion,
+        spacing="4",
+        align="start",
+        width="100%",
+        display=rx.breakpoints(initial="flex", md="none"),
+    )
+
     return rx.el.section(
         rx.box(
             rx.vstack(
                 header,
                 rx.grid(
                     portrait_frame,
-                    rx.vstack(
-                        *[_editorial_card(card) for card in ABOUT["cards"]],
-                        spacing="4",
-                        width="100%",
-                    ),
+                    desktop_cards,
+                    mobile_about_body,
                     columns=rx.breakpoints(initial="1", lg="2"),
                     gap="20px",
                     width="100%",

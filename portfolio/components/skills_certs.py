@@ -214,6 +214,229 @@ def _subsection_jump_pill(code: str, label: str, href: str) -> rx.Component:
     )
 
 
+_CERT_CAT_SHORT: dict[str, tuple[str, str]] = {
+    "technical": ("AI & Tech", "AI & TECHNICAL"),
+    "honors": ("Awards", "HONORS & AWARDS"),
+    "leadership": ("Leadership", "LEADERSHIP"),
+    "career": ("Workshops", "CAREER & WORKSHOPS"),
+}
+
+
+def _mobile_cert_card(cert: dict, idx: int) -> rx.Component:
+    """Render one crisp 84%-width swipeable certificate card for mobile (<768px)."""
+    cat = cert["category"]
+    _, badge_label = _CERT_CAT_SHORT.get(cat, ("Other", "CERTIFIED"))
+    trigger_attrs = {
+        "data-cert-trigger": "1",
+        "data-cert-src": cert["image"],
+        "data-cert-title": cert["title"],
+        "data-cert-issuer": f"{cert['issuer']} · {cert['year']}",
+    }
+
+    return rx.vstack(
+        # Real certificate 16:10 thumbnail preview (tap to open full-res lightbox)
+        rx.box(
+            rx.image(
+                src=cert["image"],
+                alt=f"{cert['title']} — {cert['issuer']}",
+                width="100%",
+                height="100%",
+                object_fit="cover",
+                display="block",
+                loading="eager" if idx < 2 else "lazy",
+            ),
+            rx.flex(
+                rx.icon("award", size=11, color="#34D399"),
+                rx.text(
+                    badge_label,
+                    font_family=styles.FONT_MONO,
+                    font_size="9px",
+                    font_weight="600",
+                    letter_spacing="0.08em",
+                    color="#F8FAFC",
+                    white_space="nowrap",
+                ),
+                align="center",
+                gap="5px",
+                class_name="mob-proj-media-badge",
+            ),
+            position="relative",
+            width="100%",
+            aspect_ratio="16 / 10",
+            border_radius="13px",
+            overflow="hidden",
+            border="1px solid",
+            border_color=styles.BORDER_SUBTLE,
+            background="#090E1A",
+            cursor="pointer",
+            custom_attrs=trigger_attrs,
+        ),
+        # Issuer + Year kicker
+        rx.flex(
+            rx.text(
+                cert["issuer"],
+                font_family=styles.FONT_MONO,
+                font_size="10px",
+                font_weight="600",
+                letter_spacing="0.14em",
+                color=styles.ACCENT,
+                white_space="nowrap",
+                overflow="hidden",
+                text_overflow="ellipsis",
+            ),
+            rx.text(
+                cert["year"],
+                font_family=styles.FONT_MONO,
+                font_size="10px",
+                color=styles.TEXT_MUTED,
+                flex_shrink="0",
+            ),
+            justify="between",
+            align="center",
+            gap="8px",
+            width="100%",
+        ),
+        # Title & description
+        rx.vstack(
+            rx.heading(
+                cert["title"],
+                as_="h4",
+                font_family=styles.FONT_DISPLAY_SERIF,
+                font_size="19px",
+                font_weight="500",
+                line_height="1.2",
+                color=styles.TEXT_PRIMARY,
+            ),
+            rx.text(
+                cert["description"],
+                class_name="mob-cert-desc",
+                font_family=styles.FONT_SANS,
+                font_size="12.5px",
+                line_height="1.52",
+                color=styles.TEXT_SECONDARY,
+            ),
+            spacing="1",
+            align="start",
+            width="100%",
+        ),
+        # Solid accent View Certificate CTA pill
+        rx.el.button(
+            rx.flex(
+                rx.text("View Certificate", font_size="12.5px", font_weight="600"),
+                rx.icon("arrow-up-right", size=13),
+                align="center",
+                gap="5px",
+            ),
+            type="button",
+            class_name="mob-proj-primary-btn btn-press",
+            style={"flex": "0 0 auto", "marginTop": "auto", "padding": "0 16px"},
+            custom_attrs=trigger_attrs,
+        ),
+        spacing="3",
+        align="start",
+        class_name="mob-proj-card mob-cert-card",
+        custom_attrs={
+            "data-mob-cert-card": str(idx),
+            "data-mob-cert-cat": cat,
+        },
+    )
+
+
+def _mobile_certifications_view(counts: dict[str, int], total_certs: int) -> rx.Component:
+    """Mobile (<768px) Certifications Vault: keeps editorial lines + scrollable chips + 84% swipe deck."""
+    chips = [("all", f"All ({total_certs})")] + [
+        (tab["id"], f"{_CERT_CAT_SHORT[tab['id']][0]} ({counts[tab['id']]})")
+        for tab in CERTIFICATION_TABS
+    ]
+
+    return rx.vstack(
+        rx.vstack(
+            rx.text(
+                f"CERTIFICATIONS & RECOGNITION · {total_certs}",
+                font_family=styles.FONT_MONO,
+                font_size="10.5px",
+                font_weight="600",
+                letter_spacing="0.14em",
+                color=styles.ACCENT,
+            ),
+            rx.heading(
+                CERTIFICATIONS_HEADER["title"],
+                as_="h3",
+                class_name="heading-balance",
+                font_family=styles.FONT_DISPLAY_SERIF,
+                font_size="26px",
+                font_weight="500",
+                line_height="1.15",
+                letter_spacing="-0.02em",
+                color=styles.TEXT_PRIMARY,
+            ),
+            rx.text(
+                CERTIFICATIONS_HEADER["subtitle"],
+                class_name="body-pretty",
+                font_family=styles.FONT_SANS,
+                font_size="13.5px",
+                line_height="1.58",
+                color=styles.TEXT_SECONDARY,
+            ),
+            spacing="2",
+            align="start",
+            width="100%",
+        ),
+        # Scrollable single-row filter pills
+        rx.flex(
+            *[
+                rx.el.button(
+                    label,
+                    type="button",
+                    class_name="mob-filter-chip is-active" if idx == 0 else "mob-filter-chip",
+                    custom_attrs={"data-mob-cert-filter": cid},
+                )
+                for idx, (cid, label) in enumerate(chips)
+            ],
+            class_name="mob-filter-bar",
+            width="100%",
+        ),
+        rx.el.div(
+            rx.el.span("←", aria_hidden="true"),
+            rx.el.span("TAP TO SWITCH"),
+            rx.el.span("→", aria_hidden="true"),
+            class_name="mob-switch-hint",
+        ),
+        # 84%-width horizontal snap-carousel
+        rx.box(
+            *[_mobile_cert_card(cert, idx) for idx, cert in enumerate(CERTIFICATIONS)],
+            class_name="mob-proj-track",
+            custom_attrs={"data-mob-cert-track": "1"},
+        ),
+        # Live pagination counter
+        rx.flex(
+            rx.text(
+                f"01 / {str(total_certs).zfill(2)}",
+                font_family=styles.FONT_MONO,
+                font_size="11px",
+                font_weight="600",
+                color=styles.ACCENT,
+                custom_attrs={"data-mob-cert-counter": "1"},
+            ),
+            rx.text(
+                "·  Swipe to browse certificates",
+                font_family=styles.FONT_MONO,
+                font_size="10.5px",
+                color=styles.TEXT_MUTED,
+            ),
+            align="center",
+            justify="center",
+            gap="8px",
+            width="100%",
+        ),
+        spacing="3",
+        align="start",
+        width="100%",
+        display=rx.breakpoints(initial="flex", md="none"),
+        custom_attrs={"data-mob-certs": "1"},
+    )
+
+
 def _certifications_subsection() -> rx.Component:
     """Render Certifications & Recognition as Subsection 02 inside 05 · SKILLS & CERTIFICATIONS."""
     counts = {
@@ -221,71 +444,383 @@ def _certifications_subsection() -> rx.Component:
         for tab in CERTIFICATION_TABS
     }
     total_certs = len(CERTIFICATIONS)
-    return rx.vstack(
-        rx.flex(
-            rx.vstack(
-                rx.text(
-                    CERTIFICATIONS_HEADER["kicker"],
-                    font_family=styles.FONT_MONO,
-                    font_size="11px",
-                    font_weight="600",
-                    letter_spacing="0.16em",
-                    color=styles.ACCENT,
+    return rx.box(
+        _mobile_certifications_view(counts, total_certs),
+        rx.vstack(
+            rx.flex(
+                rx.vstack(
+                    rx.text(
+                        CERTIFICATIONS_HEADER["kicker"],
+                        font_family=styles.FONT_MONO,
+                        font_size="11px",
+                        font_weight="600",
+                        letter_spacing="0.16em",
+                        color=styles.ACCENT,
+                    ),
+                    rx.heading(
+                        CERTIFICATIONS_HEADER["title"],
+                        as_="h3",
+                        class_name="heading-balance",
+                        font_family=styles.FONT_DISPLAY_SERIF,
+                        font_size=rx.breakpoints(initial="24px", md="32px"),
+                        font_weight="500",
+                        line_height="1.15",
+                        letter_spacing="-0.02em",
+                        color=styles.TEXT_PRIMARY,
+                    ),
+                    rx.text(
+                        CERTIFICATIONS_HEADER["subtitle"],
+                        class_name="body-pretty",
+                        font_family=styles.FONT_SANS,
+                        font_size="14.5px",
+                        line_height="1.65",
+                        color=styles.TEXT_SECONDARY,
+                        max_width="600px",
+                    ),
+                    spacing="2",
+                    align="start",
+                    flex="1",
+                    min_width="260px",
                 ),
-                rx.heading(
-                    CERTIFICATIONS_HEADER["title"],
-                    as_="h3",
-                    class_name="heading-balance",
-                    font_family=styles.FONT_DISPLAY_SERIF,
-                    font_size=rx.breakpoints(initial="24px", md="32px"),
-                    font_weight="500",
-                    line_height="1.15",
-                    letter_spacing="-0.02em",
-                    color=styles.TEXT_PRIMARY,
-                ),
-                rx.text(
-                    CERTIFICATIONS_HEADER["subtitle"],
-                    class_name="body-pretty",
-                    font_family=styles.FONT_SANS,
-                    font_size="14.5px",
-                    line_height="1.65",
-                    color=styles.TEXT_SECONDARY,
-                    max_width="600px",
-                ),
-                spacing="2",
-                align="start",
-                flex="1",
-                min_width="260px",
+                _cert_total_stat_card(total_certs),
+                justify="between",
+                align=rx.breakpoints(initial="start", md="end"),
+                wrap="wrap",
+                gap="24px",
+                width="100%",
             ),
-            _cert_total_stat_card(total_certs),
-            justify="between",
-            align=rx.breakpoints(initial="start", md="end"),
-            wrap="wrap",
-            gap="24px",
+            # Category filter tabs
+            rx.flex(
+                *[
+                    _cert_filter_tab(tab, counts[tab["id"]], idx == 0)
+                    for idx, tab in enumerate(CERTIFICATION_TABS)
+                ],
+                wrap="wrap",
+                gap="8px",
+                width="100%",
+            ),
+            rx.grid(
+                *[_certification_card(cert) for cert in CERTIFICATIONS],
+                columns=rx.breakpoints(initial="1", md="2", lg="3"),
+                gap="20px",
+                width="100%",
+                align_items="start",
+            ),
+            spacing="6",
+            align="start",
             width="100%",
-        ),
-        # Category filter tabs
-        rx.flex(
-            *[
-                _cert_filter_tab(tab, counts[tab["id"]], idx == 0)
-                for idx, tab in enumerate(CERTIFICATION_TABS)
-            ],
-            wrap="wrap",
-            gap="8px",
-            width="100%",
-        ),
-        rx.grid(
-            *[_certification_card(cert) for cert in CERTIFICATIONS],
-            columns=rx.breakpoints(initial="1", md="2", lg="3"),
-            gap="20px",
-            width="100%",
-            align_items="start",
+            display=rx.breakpoints(initial="none", md="flex"),
         ),
         id="certifications",
         scroll_margin_top="96px",
-        spacing="6",
+        width="100%",
+    )
+
+
+_SKILL_ICONS: dict[str, str] = {
+    "Python": "code-xml",
+    "PyTorch": "flame",
+    "DINOv2": "brain",
+    "Computer Vision": "eye",
+    "Semantic Segmentation": "layers",
+    "Scikit-Learn": "bar-chart-3",
+    "Pandas": "table-2",
+    "MLOps": "workflow",
+    "Generative AI": "sparkles",
+    "Roboflow": "scan",
+    "Reflex": "zap",
+    "Next.js": "globe",
+    "MongoDB": "database",
+    "Java": "coffee",
+    "C": "terminal",
+    "Verilog HDL": "circuit-board",
+    "Arduino / IoT": "cpu",
+    "PyOpenGL": "box",
+    "Git & GitHub": "git-branch",
+    "Vercel": "triangle",
+    "Rapid Prototyping": "wrench",
+    "FMCG R&D": "flask-conical",
+    "Technical Writing": "file-text",
+    "Product Demos": "clapperboard",
+    "Teaching & Mentorship": "graduation-cap",
+    "Content Strategy": "megaphone",
+    "Event Operations": "calendar",
+    "Photojournalism": "camera",
+}
+
+_MOBILE_STACK_META: list[dict] = [
+    {
+        "tab": "AI, ML & Vision",
+        "applied_label": "Applied in:",
+        "applied_links": [
+            ("WasteRefine", "#projects", {"data-mob-proj-jump": "wasterefine"}),
+            ("StockWatch", "#projects", {"data-mob-proj-jump": "stockwatch"}),
+            ("Student Analysis", "#projects", {"data-mob-proj-jump": "student-performance"}),
+        ],
+    },
+    {
+        "tab": "Software & HW",
+        "applied_label": "Applied in:",
+        "applied_links": [
+            ("CareHub", "#projects", {"data-mob-proj-jump": "carehub"}),
+            ("Smart Car IoT", "#projects", {"data-mob-proj-jump": "smart-car-rental"}),
+            ("Highway Surfer", "#projects", {"data-mob-proj-jump": "highway-surfer"}),
+        ],
+    },
+    {
+        "tab": "R&D & Strategy",
+        "applied_label": "Applied in:",
+        "applied_links": [
+            ("Fragrance Rig", "#projects", {"data-mob-proj-jump": "unilever-fragrance-apparatus"}),
+            ("GenAI Pack", "#projects", {"data-mob-proj-jump": "unilever-genai-packaging"}),
+            ("Shelf Audit", "#projects", {"data-mob-proj-jump": "unilever-retail-shelf-audit"}),
+        ],
+    },
+]
+
+
+def _mobile_skill_chip(skill: str) -> rx.Component:
+    icon_name = _SKILL_ICONS.get(skill, "sparkles")
+    return rx.flex(
+        rx.icon(icon_name, size=13, color=styles.ACCENT),
+        rx.text(
+            skill,
+            font_family=styles.FONT_SANS,
+            font_size="12.5px",
+            font_weight="500",
+            color=styles.TEXT_PRIMARY,
+            white_space="nowrap",
+        ),
+        align="center",
+        gap="6px",
+        class_name="mob-skill-chip",
+    )
+
+
+def _mobile_applied_bar(label: str, links: list[tuple]) -> rx.Component:
+    """Render the Applied-in footer. Each link is (name, href) or (name, href, jump_attrs)."""
+    items: list[rx.Component] = [
+        rx.text(
+            label,
+            font_family=styles.FONT_MONO,
+            font_size="10.5px",
+            color=styles.TEXT_MUTED,
+            white_space="nowrap",
+        )
+    ]
+    for l_idx, link in enumerate(links):
+        name, href = link[0], link[1]
+        jump_attrs = link[2] if len(link) > 2 else {}
+        if l_idx > 0:
+            items.append(rx.text("·", color=styles.TEXT_MUTED, font_size="11px"))
+        items.append(
+            rx.link(
+                rx.flex(
+                    rx.text(
+                        name,
+                        font_family=styles.FONT_SANS,
+                        font_size="11.5px",
+                        font_weight="600",
+                        color=styles.TEXT_PRIMARY,
+                        white_space="nowrap",
+                    ),
+                    rx.icon("arrow-up-right", size=12, color=styles.ACCENT),
+                    align="center",
+                    gap="2px",
+                ),
+                href=href,
+                underline="none",
+                custom_attrs=jump_attrs,
+            )
+        )
+
+    return rx.flex(
+        *items,
+        align="center",
+        wrap="wrap",
+        gap="7px",
+        width="100%",
+        class_name="mob-stack-applied-bar",
+    )
+
+
+def _mobile_technical_stack_view() -> rx.Component:
+    """Compact mobile Technical Stack (<768px): 4 tabbed pills + icon chips + Applied-in bar."""
+    tab_labels = [m["tab"] for m in _MOBILE_STACK_META] + ["Working Principles"]
+
+    skill_panes = []
+    for idx, cat in enumerate(SKILL_CATEGORIES):
+        meta = _MOBILE_STACK_META[idx]
+        skill_panes.append(
+            rx.vstack(
+                rx.vstack(
+                    rx.text(
+                        cat["label"],
+                        font_family=styles.FONT_MONO,
+                        font_size="10px",
+                        font_weight="600",
+                        letter_spacing="0.14em",
+                        color=styles.ACCENT,
+                    ),
+                    rx.text(
+                        cat["summary"],
+                        class_name="body-pretty",
+                        font_family=styles.FONT_SANS,
+                        font_size="13px",
+                        line_height="1.58",
+                        color=styles.TEXT_SECONDARY,
+                    ),
+                    rx.flex(
+                        *[_mobile_skill_chip(s) for s in cat["skills"]],
+                        wrap="wrap",
+                        gap="8px",
+                        width="100%",
+                        padding_top="6px",
+                    ),
+                    spacing="2",
+                    align="start",
+                    width="100%",
+                    padding="16px",
+                ),
+                _mobile_applied_bar(meta["applied_label"], meta["applied_links"]),
+                spacing="0",
+                align="start",
+                width="100%",
+                class_name="mob-tab-pane mob-stack-card is-active" if idx == 0 else "mob-tab-pane mob-stack-card",
+                custom_attrs={"data-mob-tab-pane": str(idx)},
+            )
+        )
+
+    principles_pane = rx.vstack(
+        rx.vstack(
+            rx.text(
+                "WORKING PRINCIPLES",
+                font_family=styles.FONT_MONO,
+                font_size="10px",
+                font_weight="600",
+                letter_spacing="0.14em",
+                color=styles.ACCENT,
+            ),
+            rx.vstack(
+                *[
+                    rx.vstack(
+                        rx.flex(
+                            rx.text(
+                                f"0{p_idx + 1}",
+                                font_family=styles.FONT_MONO,
+                                font_size="10.5px",
+                                font_weight="600",
+                                color=styles.ACCENT,
+                            ),
+                            rx.text(
+                                p["title"],
+                                font_family=styles.FONT_SANS,
+                                font_size="14px",
+                                font_weight="600",
+                                color=styles.TEXT_PRIMARY,
+                            ),
+                            align="center",
+                            gap="7px",
+                        ),
+                        rx.text(
+                            p["body"],
+                            font_family=styles.FONT_SANS,
+                            font_size="12.5px",
+                            line_height="1.55",
+                            color=styles.TEXT_SECONDARY,
+                        ),
+                        spacing="1",
+                        align="start",
+                        width="100%",
+                        padding_top="0px" if p_idx == 0 else "11px",
+                        border_top="none"
+                        if p_idx == 0
+                        else rx.color_mode_cond(
+                            light="1px solid rgba(198, 200, 193, 0.65)",
+                            dark="1px solid rgba(255, 255, 255, 0.08)",
+                        ),
+                    )
+                    for p_idx, p in enumerate(WORKING_PRINCIPLES)
+                ],
+                spacing="3",
+                align="start",
+                width="100%",
+                padding_top="4px",
+            ),
+            spacing="2",
+            align="start",
+            width="100%",
+            padding="16px",
+        ),
+        _mobile_applied_bar(
+            "Practiced at:",
+            [
+                ("Unilever R&D", "#experience", {"data-mob-exp-tab": "0"}),
+                ("BRACU TA", "#experience", {"data-mob-exp-tab": "1"}),
+            ],
+        ),
+        spacing="0",
         align="start",
         width="100%",
+        class_name="mob-tab-pane mob-stack-card",
+        custom_attrs={"data-mob-tab-pane": "3"},
+    )
+
+    return rx.vstack(
+        rx.vstack(
+            rx.text(
+                "05 · SKILLS & CREDENTIALS",
+                font_family=styles.FONT_MONO,
+                font_size="10.5px",
+                font_weight="600",
+                letter_spacing="0.16em",
+                color=styles.ACCENT,
+            ),
+            rx.heading(
+                "Technical Stack",
+                as_="h2",
+                font_family=styles.FONT_SANS,
+                font_size="27px",
+                font_weight="700",
+                line_height="1.12",
+                letter_spacing="-0.025em",
+                color=styles.TEXT_PRIMARY,
+            ),
+            spacing="1",
+            align="start",
+            width="100%",
+        ),
+        # 4 scrollable pill tabs
+        rx.flex(
+            *[
+                rx.el.button(
+                    label,
+                    type="button",
+                    class_name="mob-filter-chip is-active" if idx == 0 else "mob-filter-chip",
+                    custom_attrs={"data-mob-tab-btn": str(idx)},
+                )
+                for idx, label in enumerate(tab_labels)
+            ],
+            class_name="mob-filter-bar",
+            width="100%",
+        ),
+        rx.el.div(
+            rx.el.span("←", aria_hidden="true"),
+            rx.el.span("TAP TO SWITCH"),
+            rx.el.span("→", aria_hidden="true"),
+            class_name="mob-switch-hint",
+        ),
+        # Single active card at a time
+        rx.box(
+            *skill_panes,
+            principles_pane,
+            width="100%",
+        ),
+        spacing="3",
+        align="start",
+        width="100%",
+        display=rx.breakpoints(initial="flex", md="none"),
+        custom_attrs={"data-mob-tab-group": "skills"},
     )
 
 
@@ -294,56 +829,65 @@ def skills_section() -> rx.Component:
     return rx.el.section(
         rx.box(
             rx.vstack(
-                rx.flex(
-                    rx.box(
-                        _section_header(
-                            SKILLS_HEADER["kicker"],
-                            SKILLS_HEADER["title"],
-                            SKILLS_HEADER["subtitle"],
-                        ),
-                        flex="1",
-                        min_width="260px",
-                    ),
-                    rx.hstack(
-                        _subsection_jump_pill("01", "Technical Stack", "#skills-stack"),
-                        _subsection_jump_pill("02", "Certifications", "#certifications"),
-                        spacing="2",
-                        flex_wrap="wrap",
-                    ),
-                    justify="between",
-                    align=rx.breakpoints(initial="start", md="end"),
-                    wrap="wrap",
-                    gap="18px",
-                    width="100%",
-                ),
-                # Subsection 01: Technical Stack & Working Principles
+                # Mobile compact 4-tab Technical Stack (< 768px)
+                _mobile_technical_stack_view(),
+                # Desktop header + full 2-column Technical Stack & Working Principles (>= 768px)
                 rx.vstack(
-                    rx.text(
-                        "01 / TECHNICAL STACK & PRINCIPLES",
-                        font_family=styles.FONT_MONO,
-                        font_size="11px",
-                        font_weight="600",
-                        letter_spacing="0.16em",
-                        color=styles.ACCENT,
-                    ),
-                    rx.grid(
-                        rx.vstack(
-                            *[_skill_category_card(cat) for cat in SKILL_CATEGORIES],
-                            spacing="5",
-                            width="100%",
+                    rx.flex(
+                        rx.box(
+                            _section_header(
+                                SKILLS_HEADER["kicker"],
+                                SKILLS_HEADER["title"],
+                                SKILLS_HEADER["subtitle"],
+                            ),
+                            flex="1",
+                            min_width="260px",
                         ),
-                        _working_principles_card(),
-                        columns=rx.breakpoints(initial="1", lg="2"),
-                        gap="24px",
+                        rx.hstack(
+                            _subsection_jump_pill("01", "Technical Stack", "#skills-stack"),
+                            _subsection_jump_pill("02", "Certifications", "#certifications"),
+                            spacing="2",
+                            flex_wrap="wrap",
+                        ),
+                        justify="between",
+                        align=rx.breakpoints(initial="start", md="end"),
+                        wrap="wrap",
+                        gap="18px",
                         width="100%",
-                        align_items="start",
-                        class_name="skills-split-grid",
                     ),
-                    id="skills-stack",
-                    scroll_margin_top="96px",
-                    spacing="4",
+                    # Subsection 01: Technical Stack & Working Principles
+                    rx.vstack(
+                        rx.text(
+                            "01 / TECHNICAL STACK & PRINCIPLES",
+                            font_family=styles.FONT_MONO,
+                            font_size="11px",
+                            font_weight="600",
+                            letter_spacing="0.16em",
+                            color=styles.ACCENT,
+                        ),
+                        rx.grid(
+                            rx.vstack(
+                                *[_skill_category_card(cat) for cat in SKILL_CATEGORIES],
+                                spacing="5",
+                                width="100%",
+                            ),
+                            _working_principles_card(),
+                            columns=rx.breakpoints(initial="1", lg="2"),
+                            gap="24px",
+                            width="100%",
+                            align_items="start",
+                            class_name="skills-split-grid",
+                        ),
+                        id="skills-stack",
+                        scroll_margin_top="96px",
+                        spacing="4",
+                        align="start",
+                        width="100%",
+                    ),
+                    spacing="7",
                     align="start",
                     width="100%",
+                    display=rx.breakpoints(initial="none", md="flex"),
                 ),
                 # Clean hairline divider between Skills and Certifications
                 rx.box(
@@ -354,13 +898,13 @@ def skills_section() -> rx.Component:
                 ),
                 # Subsection 02: Certifications & Recognition
                 _certifications_subsection(),
-                spacing="7",
+                spacing="6",
                 align="start",
                 width="100%",
             ),
             max_width=styles.MAX_CONTENT_WIDTH,
             margin_x="auto",
-            padding=rx.breakpoints(initial="24px", md="36px"),
+            padding=rx.breakpoints(initial="18px", md="36px"),
             border_radius=styles.RADIUS_CARD,
             background=styles.BG_SURFACE,
             backdrop_filter="blur(18px)",
@@ -380,7 +924,7 @@ def skills_section() -> rx.Component:
         id="skills",
         scroll_margin_top="88px",
         width="100%",
-        padding_x=rx.breakpoints(initial="16px", md="24px"),
+        padding_x=rx.breakpoints(initial="14px", md="24px"),
         custom_attrs={"data-cert-section": "1"},
     )
 

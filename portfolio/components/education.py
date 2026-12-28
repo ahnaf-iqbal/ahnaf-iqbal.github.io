@@ -354,96 +354,191 @@ def _secondary_education_card(item: dict) -> rx.Component:
 
 
 def _mobile_education_view() -> rx.Component:
-    """Compact glanceable mobile Education card (<768px) with bold 3.92 CGPA pill & expandable details."""
+    """Compact glanceable mobile Education stack (<768px): BRACU card + HSC/SSC 2-col card + JSC/PSC dropdown."""
     primary = EDUCATION_PRIMARY
-    all_milestones = EDUCATION_SECONDARY + EDUCATION_EARLIER
+    rumc_logo = EDUCATION_SECONDARY[0]["logo"]
     logo_src = rx.color_mode_cond(
         light=primary["logo"],
         dark=primary.get("logo_dark", primary["logo"]),
     )
 
-    return rx.box(
-        rx.el.button(
-            rx.flex(
+    secondary_tiles = [
+        ("HSC · 2020", "Science", "GPA 5.00", "Without 4th Subject"),
+        ("SSC · 2018", "Science", "GPA 5.00", "Without 4th Subject"),
+    ]
+
+    bracu_card = rx.box(
+        rx.vstack(
+            # Full-width Institution Header Row (zero awkward date wrapping)
+            rx.hstack(
+                rx.box(
+                    rx.image(
+                        src=logo_src,
+                        alt=f"{primary['institution']} logo",
+                        height="28px",
+                        width="auto",
+                        max_width="32px",
+                        object_fit="contain",
+                    ),
+                    width="40px",
+                    height="40px",
+                    border_radius="12px",
+                    display="flex",
+                    align_items="center",
+                    justify_content="center",
+                    flex_shrink="0",
+                    class_name="mob-edu-logo-well",
+                ),
                 rx.vstack(
                     rx.text(
-                        EDUCATION_HEADER["kicker"],
-                        font_family=styles.FONT_MONO,
-                        font_size="10px",
-                        font_weight="600",
-                        letter_spacing="0.16em",
-                        color=styles.ACCENT,
-                    ),
-                    rx.flex(
-                        rx.image(
-                            src=logo_src,
-                            alt=f"{primary['institution']} logo",
-                            height="22px",
-                            width="auto",
-                            max_width="28px",
-                            object_fit="contain",
-                            flex_shrink="0",
-                        ),
-                        rx.text(
-                            "BRAC University · B.Sc. CSE",
-                            font_family=styles.FONT_SANS,
-                            font_size="15px",
-                            font_weight="700",
-                            letter_spacing="-0.015em",
-                            color=styles.TEXT_PRIMARY,
-                            text_align="left",
-                        ),
-                        align="center",
-                        gap="8px",
+                        primary["institution"],
+                        font_family=styles.FONT_SANS,
+                        font_size="15px",
+                        font_weight="700",
+                        line_height="1.2",
+                        color=styles.TEXT_PRIMARY,
                     ),
                     rx.text(
-                        "Highest Distinction · Tap for thesis & HSC/SSC 5.00",
+                        "Jan 2022 – May 2026 · Dhaka",
                         font_family=styles.FONT_SANS,
-                        font_size="11.5px",
+                        font_size="12px",
+                        line_height="1.35",
                         color=styles.TEXT_MUTED,
-                        text_align="left",
                     ),
-                    spacing="1",
+                    spacing="0",
                     align="start",
-                    flex="1",
                     min_width="0",
                 ),
-                rx.flex(
-                    rx.box(
-                        rx.text(
-                            "3.92 CGPA",
-                            font_family=styles.FONT_MONO,
-                            font_size="11px",
-                            font_weight="700",
-                            color=styles.ACCENT_SOLID_TEXT,
-                            white_space="nowrap",
-                        ),
-                        padding="5px 10px",
-                        border_radius=styles.RADIUS_PILL,
-                        background=styles.ACCENT_SOLID_BG,
-                        flex_shrink="0",
-                    ),
-                    rx.box(
-                        rx.icon("chevron-down", size=15),
-                        class_name="mob-acc-chevron",
-                        color=styles.TEXT_MUTED,
-                    ),
-                    align="center",
-                    gap="6px",
-                    flex_shrink="0",
-                ),
-                justify="between",
                 align="center",
-                gap="10px",
+                spacing="3",
                 width="100%",
             ),
-            type="button",
-            class_name="mob-edu-summary-btn",
-            custom_attrs={"data-mob-acc-btn": "1", "aria-expanded": "false"},
+            # Degree Title
+            rx.heading(
+                "B.Sc. in Computer Science & Engineering",
+                as_="h3",
+                font_family=styles.FONT_SANS,
+                font_size="19px",
+                font_weight="700",
+                line_height="1.22",
+                letter_spacing="-0.02em",
+                color=styles.TEXT_PRIMARY,
+                margin_top="2px",
+            ),
+            # Full-width CGPA Stat Bar with Highest Distinction + 98% Progress Fill
+            rx.vstack(
+                rx.flex(
+                    rx.vstack(
+                        rx.text(
+                            "CGPA",
+                            font_family=styles.FONT_MONO,
+                            font_size="10px",
+                            font_weight="600",
+                            letter_spacing="0.14em",
+                            color=styles.TEXT_MUTED,
+                        ),
+                        rx.hstack(
+                            rx.text(
+                                "3.92",
+                                font_family=styles.FONT_SANS,
+                                font_size="22px",
+                                font_weight="700",
+                                line_height="1",
+                                letter_spacing="-0.02em",
+                                color=styles.ACCENT,
+                            ),
+                            rx.text(
+                                "/ 4.00",
+                                font_family=styles.FONT_MONO,
+                                font_size="12px",
+                                font_weight="500",
+                                color=styles.TEXT_MUTED,
+                            ),
+                            align="baseline",
+                            spacing="1",
+                            margin_top="2px",
+                        ),
+                        spacing="0",
+                        align="start",
+                    ),
+                    rx.vstack(
+                        rx.box(
+                            rx.text(
+                                "Highest Distinction",
+                                font_family=styles.FONT_SANS,
+                                font_size="11px",
+                                font_weight="600",
+                                color=styles.ACCENT,
+                                white_space="nowrap",
+                            ),
+                            padding="3px 10px",
+                            border_radius=styles.RADIUS_PILL,
+                            class_name="mob-edu-distinction-chip",
+                        ),
+                        rx.text(
+                            "VC's & Dean's List",
+                            font_family=styles.FONT_SANS,
+                            font_size="11px",
+                            color=styles.TEXT_MUTED,
+                            white_space="nowrap",
+                        ),
+                        spacing="1",
+                        align="end",
+                    ),
+                    justify="between",
+                    align="center",
+                    gap="10px",
+                    width="100%",
+                ),
+                # 98% Progress Fill Track
+                rx.box(
+                    rx.box(
+                        width="98%",
+                        height="100%",
+                        border_radius=styles.RADIUS_PILL,
+                        background=styles.ACCENT,
+                    ),
+                    width="100%",
+                    height="4px",
+                    border_radius=styles.RADIUS_PILL,
+                    overflow="hidden",
+                    class_name="mob-edu-progress-track",
+                ),
+                spacing="2",
+                width="100%",
+                class_name="mob-edu-stat-strip",
+            ),
+            # Thesis highlight line
+            rx.text(
+                "Thesis: WasteRefine · DINOv2 Vision AI",
+                font_family=styles.FONT_MONO,
+                font_size="11.5px",
+                line_height="1.45",
+                color=styles.TEXT_MUTED,
+            ),
+            spacing="3",
+            align="start",
+            width="100%",
+            padding="16px",
         ),
-        # Expandable Education Drawer (Honors, WasteRefine thesis, HSC/SSC/JSC/PSC 5.00)
-        rx.vstack(
-            rx.box(height="1px", width="100%", background=styles.BORDER_SUBTLE),
+        # Expandable Honors & Core Focus footer inside the card
+        rx.box(
+            rx.el.button(
+                rx.text(
+                    "Honors & Core Focus",
+                    font_family=styles.FONT_SANS,
+                    font_size="13.5px",
+                    font_weight="600",
+                    color=styles.TEXT_PRIMARY,
+                ),
+                rx.box(
+                    rx.icon("chevron-down", size=16, color=styles.TEXT_SECONDARY),
+                    class_name="mob-acc-chevron",
+                ),
+                type="button",
+                class_name="mob-acc-trigger mob-edu-inner-trigger",
+                custom_attrs={"data-mob-acc-btn": "1", "aria-expanded": "false"},
+            ),
             rx.vstack(
                 *[
                     rx.flex(
@@ -463,7 +558,7 @@ def _mobile_education_view() -> rx.Component:
                             ),
                             bullet["text"],
                             font_family=styles.FONT_SANS,
-                            font_size="13px",
+                            font_size="12.5px",
                             line_height="1.55",
                             color=styles.TEXT_SECONDARY,
                         ),
@@ -475,78 +570,221 @@ def _mobile_education_view() -> rx.Component:
                 spacing="2",
                 align="start",
                 width="100%",
+                class_name="mob-acc-body mob-edu-inner-body is-collapsed",
+                custom_attrs={"data-mob-acc-body": "1"},
             ),
-            rx.text(
-                "EARLIER MILESTONES · GPA 5.00",
-                font_family=styles.FONT_MONO,
-                font_size="10px",
-                font_weight="600",
-                letter_spacing="0.14em",
-                color=styles.TEXT_MUTED,
-                padding_top="6px",
+            class_name="mob-acc-wrap mob-edu-card-acc",
+            width="100%",
+        ),
+        width="100%",
+        class_name="mob-edu-card",
+    )
+
+    rumc_card = rx.box(
+        rx.vstack(
+            rx.flex(
+                rx.hstack(
+                    rx.box(
+                        rx.image(
+                            src=rumc_logo,
+                            alt="Rajuk Uttara Model College logo",
+                            height="24px",
+                            width="auto",
+                            max_width="28px",
+                            object_fit="contain",
+                        ),
+                        width="32px",
+                        height="32px",
+                        border_radius="10px",
+                        display="flex",
+                        align_items="center",
+                        justify_content="center",
+                        flex_shrink="0",
+                        class_name="mob-edu-logo-well",
+                    ),
+                    rx.text(
+                        "Rajuk Uttara Model College",
+                        font_family=styles.FONT_SANS,
+                        font_size="13px",
+                        font_weight="600",
+                        color=styles.TEXT_PRIMARY,
+                        line_height="1.25",
+                    ),
+                    align="center",
+                    spacing="2",
+                    flex="1",
+                    min_width="0",
+                ),
+                rx.text(
+                    "Dhaka Board",
+                    font_family=styles.FONT_SANS,
+                    font_size="11px",
+                    color=styles.TEXT_MUTED,
+                    white_space="nowrap",
+                    flex_shrink="0",
+                ),
+                justify="between",
+                align="center",
+                gap="8px",
+                width="100%",
             ),
-            rx.vstack(
+            rx.grid(
                 *[
-                    rx.flex(
-                        rx.vstack(
-                            rx.text(
-                                m["degree"],
-                                font_family=styles.FONT_SANS,
-                                font_size="13px",
-                                font_weight="600",
-                                color=styles.TEXT_PRIMARY,
-                            ),
-                            rx.text(
-                                f"{m['institution']} · {m['period'].split('·')[0].strip()}",
-                                font_family=styles.FONT_SANS,
-                                font_size="11.5px",
-                                color=styles.TEXT_MUTED,
-                            ),
-                            spacing="0",
-                            align="start",
-                            flex="1",
-                            min_width="0",
+                    rx.vstack(
+                        rx.text(
+                            exam,
+                            font_family=styles.FONT_SANS,
+                            font_size="13px",
+                            font_weight="700",
+                            color=styles.TEXT_PRIMARY,
                         ),
-                        rx.box(
-                            rx.text(
-                                "5.00",
-                                font_family=styles.FONT_MONO,
-                                font_size="11px",
-                                font_weight="600",
-                                color=styles.ACCENT,
-                            ),
-                            padding="3px 8px",
-                            border_radius=styles.RADIUS_TAG,
-                            background=styles.ACCENT_TINT,
-                            border="1px solid",
-                            border_color=styles.ACCENT_BORDER,
-                            flex_shrink="0",
+                        rx.text(
+                            stream,
+                            font_family=styles.FONT_SANS,
+                            font_size="11.5px",
+                            color=styles.TEXT_MUTED,
                         ),
-                        justify="between",
-                        align="center",
-                        gap="8px",
+                        rx.text(
+                            gpa,
+                            font_family=styles.FONT_SANS,
+                            font_size="13.5px",
+                            font_weight="700",
+                            color=styles.ACCENT,
+                            margin_top="4px",
+                        ),
+                        rx.text(
+                            note,
+                            font_family=styles.FONT_MONO,
+                            font_size="9.5px",
+                            color=styles.TEXT_MUTED,
+                        ),
+                        spacing="0",
+                        align="start",
                         width="100%",
-                        padding="9px 11px",
-                        border_radius="12px",
-                        background=styles.BG_SURFACE_INNER,
-                        border="1px solid",
-                        border_color=styles.BORDER_SUBTLE,
+                        class_name="mob-edu-mini-card",
                     )
-                    for m in all_milestones
+                    for exam, stream, gpa, note in secondary_tiles
                 ],
-                spacing="2",
+                columns="2",
+                gap="10px",
                 width="100%",
             ),
             spacing="3",
             align="start",
             width="100%",
-            padding_top="12px",
-            class_name="mob-acc-body is-collapsed",
+            padding="14px",
+        ),
+        width="100%",
+        class_name="mob-edu-card",
+    )
+
+    earlier_dropdown = rx.box(
+        rx.el.button(
+            rx.text(
+                "Earlier Milestones (JSC & PSC)",
+                font_family=styles.FONT_SANS,
+                font_size="13px",
+                font_weight="600",
+                color=styles.TEXT_PRIMARY,
+                white_space="nowrap",
+            ),
+            rx.box(
+                rx.icon("chevron-down", size=16, color=styles.TEXT_SECONDARY),
+                class_name="mob-acc-chevron",
+            ),
+            type="button",
+            class_name="mob-acc-trigger mob-edu-earlier-trigger",
+            custom_attrs={"data-mob-acc-btn": "1", "aria-expanded": "false"},
+        ),
+        rx.box(
+            rx.grid(
+                *[
+                    rx.vstack(
+                        rx.hstack(
+                            rx.image(
+                                src=m["logo"],
+                                alt=f"{m['institution']} logo",
+                                height="20px",
+                                width="auto",
+                                max_width="22px",
+                                object_fit="contain",
+                                flex_shrink="0",
+                            ),
+                            rx.text(
+                                f"{'JSC' if 'JSC' in m['degree'] else 'PSC'} · {m['period'].split('·')[0].strip()}",
+                                font_family=styles.FONT_SANS,
+                                font_size="12.5px",
+                                font_weight="700",
+                                color=styles.TEXT_PRIMARY,
+                            ),
+                            align="center",
+                            spacing="2",
+                        ),
+                        rx.text(
+                            m["institution"],
+                            font_family=styles.FONT_SANS,
+                            font_size="11px",
+                            line_height="1.3",
+                            color=styles.TEXT_MUTED,
+                            margin_top="2px",
+                        ),
+                        rx.text(
+                            "GPA 5.00",
+                            font_family=styles.FONT_SANS,
+                            font_size="13px",
+                            font_weight="700",
+                            color=styles.ACCENT,
+                            margin_top="4px",
+                        ),
+                        spacing="0",
+                        align="start",
+                        width="100%",
+                        class_name="mob-edu-mini-card",
+                    )
+                    for m in EDUCATION_EARLIER
+                ],
+                columns="2",
+                gap="10px",
+                width="100%",
+            ),
+            class_name="mob-acc-body mob-edu-earlier-body is-collapsed",
             custom_attrs={"data-mob-acc-body": "1"},
         ),
         width="100%",
-        display=rx.breakpoints(initial="block", md="none"),
-        class_name="mob-acc-wrap",
+        class_name="mob-acc-wrap mob-edu-earlier-wrap",
+    )
+
+    return rx.vstack(
+        rx.vstack(
+            rx.text(
+                EDUCATION_HEADER["kicker"],
+                font_family=styles.FONT_MONO,
+                font_size="10.5px",
+                font_weight="600",
+                letter_spacing="0.16em",
+                color=styles.ACCENT,
+            ),
+            rx.heading(
+                "Academic Foundation",
+                as_="h2",
+                font_family=styles.FONT_DISPLAY_SERIF,
+                font_size="28px",
+                font_weight="500",
+                line_height="1.15",
+                letter_spacing="-0.02em",
+                color=styles.TEXT_PRIMARY,
+            ),
+            spacing="1",
+            align="start",
+            width="100%",
+        ),
+        bracu_card,
+        rumc_card,
+        earlier_dropdown,
+        spacing="3",
+        align="start",
+        width="100%",
+        display=rx.breakpoints(initial="flex", md="none"),
     )
 
 

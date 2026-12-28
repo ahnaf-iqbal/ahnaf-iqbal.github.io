@@ -11,6 +11,8 @@ from portfolio.data import (
     CURRENTLY_WATCHING,
     HOBBIES_HEADER,
     HOBBY_TOP_THREES,
+    MUSIC_SECTION,
+    PHOTOGRAPHY_SECTION,
     STEAM_PROFILE,
 )
 
@@ -716,6 +718,501 @@ def _entertainment_subsection() -> rx.Component:
     )
 
 
+def _mobile_bw_photo_strip(items: list[dict], heading_label: str) -> rx.Component:
+    """Compact swipeable 16:10 photo carousel with overlaid counter & tap-to-enlarge."""
+    total = len(items)
+    first_short = items[0]["title"].split("—")[0].strip()
+    return rx.vstack(
+        rx.text(
+            heading_label,
+            font_family=styles.FONT_MONO,
+            font_size="10px",
+            font_weight="600",
+            letter_spacing="0.14em",
+            color=styles.ACCENT,
+        ),
+        rx.box(
+            rx.box(
+                *[
+                    rx.box(
+                        rx.image(
+                            src=it["src"],
+                            alt=it["title"],
+                            width="100%",
+                            height="100%",
+                            object_fit="cover",
+                            display="block",
+                            loading="eager" if idx < 2 else "lazy",
+                            custom_attrs={
+                                "data-cert-trigger": "1",
+                                "data-cert-src": it["src"],
+                                "data-cert-title": it["title"],
+                                "data-cert-issuer": it["caption"],
+                            },
+                        ),
+                        class_name="mob-photo-slide",
+                        custom_attrs={
+                            "data-slide-short": it["title"].split("—")[0].strip(),
+                        },
+                    )
+                    for idx, it in enumerate(items)
+                ],
+                class_name="mob-photo-track",
+                custom_attrs={"data-mob-photo-track": "1"},
+            ),
+            rx.box(
+                rx.text(
+                    f"1 / {total} · {first_short}",
+                    font_family=styles.FONT_MONO,
+                    font_size="10px",
+                    font_weight="600",
+                    color="#F8FAFC",
+                    white_space="nowrap",
+                    overflow="hidden",
+                    text_overflow="ellipsis",
+                    max_width="250px",
+                    custom_attrs={"data-mob-photo-label": "1"},
+                ),
+                class_name="mob-photo-counter-pill",
+            ),
+            position="relative",
+            width="100%",
+            aspect_ratio="16 / 10",
+            border_radius="14px",
+            overflow="hidden",
+            border="1px solid",
+            border_color=styles.BORDER_SUBTLE,
+            background="#090E1A",
+        ),
+        spacing="2",
+        align="start",
+        width="100%",
+    )
+
+
+def _mobile_bw_story_accordion(title: str, years: str, story: str, tags: list[str]) -> rx.Component:
+    paragraphs = [p.strip() for p in story.split("\n\n") if p.strip()]
+    return rx.box(
+        rx.el.button(
+            rx.flex(
+                rx.text(
+                    title,
+                    font_family=styles.FONT_SANS,
+                    font_size="13px",
+                    font_weight="600",
+                    color=styles.TEXT_PRIMARY,
+                ),
+                rx.text(
+                    f"· {years}",
+                    font_family=styles.FONT_MONO,
+                    font_size="10.5px",
+                    color=styles.TEXT_MUTED,
+                ),
+                align="center",
+                gap="6px",
+            ),
+            rx.box(
+                rx.icon("chevron-down", size=15),
+                class_name="mob-acc-chevron",
+                color=styles.TEXT_MUTED,
+            ),
+            type="button",
+            class_name="mob-acc-trigger",
+            custom_attrs={"data-mob-acc-btn": "1", "aria-expanded": "false"},
+        ),
+        rx.vstack(
+            *[
+                rx.text(
+                    para,
+                    class_name="body-pretty",
+                    font_family=styles.FONT_SANS,
+                    font_size="13px",
+                    line_height="1.62",
+                    color=styles.TEXT_SECONDARY,
+                )
+                for para in paragraphs
+            ],
+            rx.flex(
+                *[
+                    rx.box(
+                        rx.text(
+                            t,
+                            font_family=styles.FONT_MONO,
+                            font_size="9.5px",
+                            color=styles.TEXT_SECONDARY,
+                        ),
+                        padding="3px 8px",
+                        border_radius=styles.RADIUS_PILL,
+                        background=styles.BG_SURFACE,
+                        border="1px solid",
+                        border_color=styles.BORDER_SUBTLE,
+                    )
+                    for t in tags
+                ],
+                wrap="wrap",
+                gap="6px",
+                padding_top="4px",
+            ),
+            spacing="3",
+            align="start",
+            width="100%",
+            class_name="mob-acc-body is-collapsed",
+            custom_attrs={"data-mob-acc-body": "1"},
+        ),
+        width="100%",
+        padding_x="12px",
+        border_radius="14px",
+        background=styles.BG_SURFACE_INNER,
+        border="1px solid",
+        border_color=styles.BORDER_SUBTLE,
+        class_name="mob-acc-wrap",
+    )
+
+
+def _mobile_beyond_work_view() -> rx.Component:
+    """Compact mobile Beyond Work (<768px): 3 tabs (Photography | Music | Watch & Play) + swipe posters."""
+    pg = PHOTOGRAPHY_SECTION
+    ms = MUSIC_SECTION
+
+    wp_map = [
+        ("tv", "SERIES", HOBBY_TOP_THREES[0]["items"]),
+        ("games", "GAME", HOBBY_TOP_THREES[1]["items"]),
+        ("anime", "ANIME", HOBBY_TOP_THREES[2]["items"]),
+    ]
+    wp_cards: list[rx.Component] = []
+    for cat_key, badge_text, items in wp_map:
+        for it in items:
+            wp_cards.append(
+                rx.vstack(
+                    rx.box(
+                        rx.image(
+                            src=it["thumb"],
+                            alt=it["title"],
+                            width="100%",
+                            height="100%",
+                            object_fit="cover",
+                            display="block",
+                            loading="lazy",
+                        ),
+                        rx.box(
+                            rx.text(
+                                badge_text,
+                                font_family=styles.FONT_MONO,
+                                font_size="9px",
+                                font_weight="600",
+                                letter_spacing="0.1em",
+                                color="#F8FAFC",
+                            ),
+                            class_name="mob-proj-media-badge",
+                        ),
+                        position="relative",
+                        width="100%",
+                        aspect_ratio="3 / 4",
+                        overflow="hidden",
+                        background="#090E1A",
+                    ),
+                    rx.box(
+                        rx.text(
+                            it["title"],
+                            font_family=styles.FONT_SANS,
+                            font_size="12.5px",
+                            font_weight="600",
+                            line_height="1.28",
+                            color=styles.TEXT_PRIMARY,
+                            text_align="center",
+                            class_name="mob-proj-hook",
+                        ),
+                        padding="10px 8px",
+                        width="100%",
+                    ),
+                    spacing="0",
+                    align="center",
+                    class_name="mob-wp-card",
+                    custom_attrs={"data-mob-wp-card": cat_key},
+                )
+            )
+
+    photo_pane = rx.vstack(
+        _mobile_bw_photo_strip(pg["shots"], "SELECTED FRAMES · SWIPE OR TAP"),
+        _mobile_bw_photo_strip(pg["memories"], "SPECIAL MEMORIES · AWARDS"),
+        _mobile_bw_story_accordion(pg["card_kicker"].title(), pg["card_years"], pg["story"], pg["tags"]),
+        spacing="4",
+        align="start",
+        width="100%",
+        class_name="mob-tab-pane is-active",
+        custom_attrs={"data-mob-tab-pane": "0"},
+    )
+
+    music_pane = rx.vstack(
+        _mobile_bw_photo_strip(ms["frames"], "DYSTOPIA · SPRING 2016 STAGE FRAMES"),
+        rx.vstack(
+            rx.text(
+                CURRENTLY_LISTENING["category"],
+                font_family=styles.FONT_MONO,
+                font_size="10px",
+                font_weight="600",
+                letter_spacing="0.14em",
+                color=styles.ACCENT,
+            ),
+            rx.flex(
+                *[
+                    rx.flex(
+                        rx.image(
+                            src=art["thumb"],
+                            alt=art["name"],
+                            width="26px",
+                            height="26px",
+                            border_radius=styles.RADIUS_PILL,
+                            object_fit="cover",
+                            flex_shrink="0",
+                        ),
+                        rx.vstack(
+                            rx.text(
+                                art["name"],
+                                font_family=styles.FONT_SANS,
+                                font_size="11.5px",
+                                font_weight="600",
+                                color=styles.TEXT_PRIMARY,
+                                white_space="nowrap",
+                            ),
+                            rx.text(
+                                art["genre"],
+                                font_family=styles.FONT_MONO,
+                                font_size="9.5px",
+                                color=styles.TEXT_MUTED,
+                                white_space="nowrap",
+                            ),
+                            spacing="0",
+                            align="start",
+                        ),
+                        align="center",
+                        gap="8px",
+                        padding="6px 10px 6px 6px",
+                        border_radius=styles.RADIUS_PILL,
+                        background=styles.BG_SURFACE,
+                        border="1px solid",
+                        border_color=styles.BORDER_SUBTLE,
+                    )
+                    for art in CURRENTLY_LISTENING["artists"]
+                ],
+                wrap="wrap",
+                gap="7px",
+                width="100%",
+            ),
+            spacing="2",
+            align="start",
+            width="100%",
+            padding="12px",
+            border_radius="14px",
+            background=styles.BG_SURFACE_INNER,
+            border="1px solid",
+            border_color=styles.BORDER_SUBTLE,
+        ),
+        _mobile_bw_story_accordion(ms["card_kicker"].title(), ms["card_years"], ms["story"], ms["tags"]),
+        spacing="4",
+        align="start",
+        width="100%",
+        class_name="mob-tab-pane",
+        custom_attrs={"data-mob-tab-pane": "1"},
+    )
+
+    watch_play_pane = rx.vstack(
+        rx.flex(
+            *[
+                rx.el.button(
+                    lbl,
+                    type="button",
+                    class_name="mob-filter-chip is-active" if idx == 0 else "mob-filter-chip",
+                    custom_attrs={"data-mob-wp-filter": key},
+                )
+                for idx, (key, lbl) in enumerate(
+                    [("all", "All"), ("tv", "TV Series"), ("games", "Games"), ("anime", "Anime")]
+                )
+            ],
+            class_name="mob-filter-bar",
+            width="100%",
+        ),
+        rx.box(
+            *wp_cards,
+            class_name="mob-wp-track",
+            custom_attrs={"data-mob-wp-track": "1"},
+        ),
+        rx.vstack(
+            rx.flex(
+                rx.image(
+                    src=CURRENTLY_WATCHING["thumb"],
+                    alt=CURRENTLY_WATCHING["title"],
+                    width="42px",
+                    height="42px",
+                    border_radius="10px",
+                    object_fit="cover",
+                    flex_shrink="0",
+                ),
+                rx.vstack(
+                    rx.text(
+                        "CURRENTLY WATCHING",
+                        font_family=styles.FONT_MONO,
+                        font_size="9.5px",
+                        font_weight="600",
+                        letter_spacing="0.12em",
+                        color=styles.ACCENT,
+                    ),
+                    rx.text(
+                        CURRENTLY_WATCHING["title"],
+                        font_family=styles.FONT_SANS,
+                        font_size="13.5px",
+                        font_weight="600",
+                        color=styles.TEXT_PRIMARY,
+                    ),
+                    rx.text(
+                        CURRENTLY_WATCHING["note"],
+                        font_family=styles.FONT_SANS,
+                        font_size="11.5px",
+                        color=styles.TEXT_SECONDARY,
+                        class_name="mob-proj-hook",
+                    ),
+                    spacing="0",
+                    align="start",
+                    flex="1",
+                    min_width="0",
+                ),
+                align="center",
+                gap="10px",
+                width="100%",
+                padding="10px 12px",
+                border_radius="14px",
+                background=styles.BG_SURFACE_INNER,
+                border="1px solid",
+                border_color=styles.BORDER_SUBTLE,
+            ),
+            rx.flex(
+                rx.image(
+                    src=CURRENTLY_PLAYING["valorant"]["rank_icon"],
+                    alt=CURRENTLY_PLAYING["valorant"]["peak_rank"],
+                    width="38px",
+                    height="38px",
+                    object_fit="contain",
+                    flex_shrink="0",
+                ),
+                rx.vstack(
+                    rx.text(
+                        f"CURRENTLY PLAYING · {CURRENTLY_PLAYING['valorant']['peak_rank'].upper()} · {CURRENTLY_PLAYING['valorant']['most_played_agent'].upper()}",
+                        font_family=styles.FONT_MONO,
+                        font_size="9.5px",
+                        font_weight="600",
+                        letter_spacing="0.1em",
+                        color=styles.ACCENT,
+                    ),
+                    rx.text(
+                        CURRENTLY_PLAYING["title"],
+                        font_family=styles.FONT_SANS,
+                        font_size="13.5px",
+                        font_weight="600",
+                        color=styles.TEXT_PRIMARY,
+                    ),
+                    spacing="0",
+                    align="start",
+                    flex="1",
+                    min_width="0",
+                ),
+                rx.link(
+                    rx.flex(
+                        rx.text("Steam", font_size="11.5px", font_weight="600"),
+                        rx.icon("arrow-up-right", size=12),
+                        align="center",
+                        gap="3px",
+                    ),
+                    href=STEAM_PROFILE["url"],
+                    is_external=True,
+                    underline="none",
+                    class_name="mob-proj-sec-btn btn-press",
+                    style={"height": "30px", "padding": "0 10px"},
+                ),
+                align="center",
+                gap="10px",
+                width="100%",
+                padding="10px 12px",
+                border_radius="14px",
+                background=styles.BG_SURFACE_INNER,
+                border="1px solid",
+                border_color=styles.BORDER_SUBTLE,
+            ),
+            spacing="2",
+            width="100%",
+        ),
+        spacing="3",
+        align="start",
+        width="100%",
+        class_name="mob-tab-pane",
+        custom_attrs={"data-mob-tab-pane": "2", "data-mob-wp-wrap": "1"},
+    )
+
+    return rx.vstack(
+        rx.vstack(
+            rx.text(
+                HOBBIES_HEADER["kicker"],
+                font_family=styles.FONT_MONO,
+                font_size="10.5px",
+                font_weight="600",
+                letter_spacing="0.16em",
+                color=styles.ACCENT,
+            ),
+            rx.heading(
+                HOBBIES_HEADER["title"],
+                as_="h2",
+                class_name="heading-balance",
+                font_family=styles.FONT_DISPLAY_SERIF,
+                font_size="27px",
+                font_weight="500",
+                line_height="1.15",
+                letter_spacing="-0.02em",
+                color=styles.TEXT_PRIMARY,
+            ),
+            rx.text(
+                HOBBIES_HEADER["subtitle"],
+                class_name="body-pretty",
+                font_family=styles.FONT_SANS,
+                font_size="13.5px",
+                line_height="1.58",
+                color=styles.TEXT_SECONDARY,
+            ),
+            spacing="2",
+            align="start",
+            width="100%",
+        ),
+        rx.flex(
+            *[
+                rx.el.button(
+                    lbl,
+                    type="button",
+                    class_name="mob-seg-btn is-active" if idx == 0 else "mob-seg-btn",
+                    custom_attrs={"data-mob-tab-btn": str(idx)},
+                )
+                for idx, lbl in enumerate(["Photography", "Music", "Watch & Play"])
+            ],
+            class_name="mob-seg-track",
+            width="100%",
+        ),
+        rx.el.div(
+            rx.el.span("←", aria_hidden="true"),
+            rx.el.span("TAP TO SWITCH"),
+            rx.el.span("→", aria_hidden="true"),
+            class_name="mob-switch-hint",
+        ),
+        rx.box(
+            photo_pane,
+            music_pane,
+            watch_play_pane,
+            width="100%",
+        ),
+        spacing="4",
+        align="start",
+        width="100%",
+        display=rx.breakpoints(initial="flex", md="none"),
+        custom_attrs={"data-mob-tab-group": "beyond-work"},
+    )
+
+
 def hobbies_section() -> rx.Component:
     """Render the unified enclosed 08 · BEYOND WORK section containing 3 subsections."""
     header = rx.vstack(
@@ -782,6 +1279,7 @@ def hobbies_section() -> rx.Component:
 
     return rx.el.section(
         rx.box(
+            _mobile_beyond_work_view(),
             rx.vstack(
                 header,
                 photography_subsection(),
@@ -846,10 +1344,11 @@ def hobbies_section() -> rx.Component:
                 spacing="8",
                 align="start",
                 width="100%",
+                display=rx.breakpoints(initial="none", md="flex"),
             ),
             max_width=styles.MAX_CONTENT_WIDTH,
             margin_x="auto",
-            padding=rx.breakpoints(initial="24px", md="36px"),
+            padding=rx.breakpoints(initial="18px", md="36px"),
             border_radius=styles.RADIUS_CARD,
             background=styles.BG_SURFACE,
             backdrop_filter="blur(18px)",
@@ -868,6 +1367,6 @@ def hobbies_section() -> rx.Component:
         id="hobbies",
         scroll_margin_top="88px",
         width="100%",
-        padding_x=rx.breakpoints(initial="16px", md="24px"),
+        padding_x=rx.breakpoints(initial="14px", md="24px"),
         custom_attrs={"data-bw-section": "1"},
     )

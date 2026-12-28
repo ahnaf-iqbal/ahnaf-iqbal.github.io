@@ -2375,38 +2375,11 @@ html.intro-locking {
    Touch-Native Mobile Redesign (< 768px) — Exact Light & Dark Desktop Theme
    ============================================================================ */
 
-/* Fast mobile preloader timing (< 0.8s showcase) */
 @media (max-width: 767px) {
-  .intro-splash-screen {
-    transition:
-      opacity 240ms ease,
-      transform 240ms cubic-bezier(0.19, 1, 0.22, 1),
-      visibility 240ms ease;
-  }
-  .intro-ray-wide,
-  .intro-ray-core,
-  .intro-ray-shaft-a,
-  .intro-ray-shaft-b {
-    animation-duration: 0.42s !important;
-    animation-delay: 0s !important;
-  }
-  .intro-kicker {
-    animation-duration: 0.24s !important;
-    animation-delay: 0.04s !important;
-  }
-  .intro-word {
-    animation-duration: 0.34s !important;
-  }
-  .intro-w1 { animation-delay: 0.06s !important; }
-  .intro-w2 { animation-delay: 0.13s !important; }
-  .intro-w3 { animation-delay: 0.20s !important; }
-  .intro-w4 { animation-delay: 0.27s !important; }
-  .intro-subtitle {
-    animation-duration: 0.26s !important;
-    animation-delay: 0.36s !important;
-  }
-  .intro-skip-hint {
-    display: none !important;
+  /* Keep exact desktop 3.2s step-by-step cinematic intro reveal; tune typography for phone screens */
+  .intro-headline {
+    font-size: clamp(38px, 10.5vw, 54px);
+    line-height: 1.08;
   }
 
   /* Compact top navbar spacing on mobile */
@@ -2636,6 +2609,26 @@ html.intro-locking {
   background: rgba(14, 122, 93, 0.10);
 }
 
+/* Compact 3D rotating photo orbit for mobile Hero (< 768px) */
+.mobile-orbit-stage {
+  max-width: 310px !important;
+  height: 248px !important;
+  margin-top: 2px;
+}
+
+.mobile-orbit-stage .photo-orbit-card {
+  width: 186px !important;
+  border-radius: 18px !important;
+}
+
+.mobile-orbit-stage .photo-orbit-card[data-slot='1'] {
+  transform: translate3d(-92%, -50%, -175px) rotateY(-52deg) !important;
+}
+
+.mobile-orbit-stage .photo-orbit-card[data-slot='3'] {
+  transform: translate3d(-8%, -50%, -175px) rotateY(52deg) !important;
+}
+
 /* Mobile Hero 16:10 Swipeable Portrait Deck & 3-Col Bento KPI Tiles */
 .mobile-hero-track {
   display: flex;
@@ -2767,6 +2760,28 @@ html.intro-locking {
   background: #0e7a5d;
   color: #f7f9f8;
   box-shadow: 0 4px 12px -4px rgba(14, 122, 93, 0.45);
+}
+
+.mob-switch-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: -6px;
+  margin-bottom: -2px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(150, 207, 251, 0.80);
+  pointer-events: none;
+  user-select: none;
+}
+
+.canvas-light .mob-switch-hint {
+  color: rgba(14, 122, 93, 0.82);
 }
 
 .mob-tab-pane {
@@ -3083,6 +3098,426 @@ html.intro-locking {
   color: #525e5b;
   background: rgba(255, 254, 251, 0.86);
   border-color: rgba(198, 200, 193, 0.78);
+}
+
+/* Mobile 4-Tab Technical Stack Card, Icon Skill Chips & Applied-In Footer Bar */
+.mob-stack-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.canvas-light .mob-stack-card {
+  background: rgba(255, 254, 251, 0.84);
+  border-color: rgba(198, 200, 193, 0.78);
+}
+
+.mob-skill-chip {
+  padding: 6px 11px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.canvas-light .mob-skill-chip {
+  background: rgba(248, 247, 243, 0.92);
+  border-color: rgba(198, 200, 193, 0.82);
+}
+
+.mob-stack-applied-bar {
+  padding: 11px 16px;
+  background: rgba(150, 207, 251, 0.08);
+  border-top: 1px solid rgba(150, 207, 251, 0.18);
+}
+
+.canvas-light .mob-stack-applied-bar {
+  background: rgba(14, 122, 93, 0.08);
+  border-top-color: rgba(14, 122, 93, 0.18);
+}
+
+.mob-cert-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Mobile Beyond Work: Watch & Play 3:4 Portrait Poster Swipe Deck */
+.mob-wp-track {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 2px 2px 6px 2px;
+}
+
+.mob-wp-track::-webkit-scrollbar {
+  display: none;
+}
+
+.mob-wp-card {
+  flex: 0 0 46%;
+  width: 46%;
+  min-width: 0;
+  scroll-snap-align: start;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.canvas-light .mob-wp-card {
+  background: rgba(255, 254, 251, 0.88);
+  border-color: rgba(198, 200, 193, 0.80);
+  box-shadow: 0 6px 18px -8px rgba(20, 32, 29, 0.12);
+}
+
+.mob-wp-card.is-filtered-out {
+  display: none !important;
+}
+
+/* Mobile Contact: Email Copy Row, Quick Message CTA & 3-Col Reference Tiles (GitHub / LinkedIn / CV) */
+.mob-email-copy-row {
+  padding: 9px 10px 9px 13px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.canvas-light .mob-email-copy-row {
+  background: rgba(255, 254, 251, 0.88);
+  border-color: rgba(198, 200, 193, 0.82);
+}
+
+.mob-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eff3f2;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.canvas-light .mob-copy-btn {
+  border-color: rgba(198, 200, 193, 0.88);
+  background: rgba(248, 247, 243, 0.95);
+  color: #141918;
+}
+
+.mob-quick-msg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  border: none;
+  background: linear-gradient(90deg, #c4b5fd 0%, #96cffb 50%, #67e8f9 100%);
+  color: #0b1220;
+  cursor: pointer;
+  box-shadow: 0 10px 26px -8px rgba(150, 207, 251, 0.45);
+}
+
+.canvas-light .mob-quick-msg-btn {
+  background: #0e7a5d;
+  color: #f7f9f8;
+  box-shadow: 0 10px 26px -8px rgba(14, 122, 93, 0.48);
+}
+
+.mob-contact-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #eff3f2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.canvas-light .mob-contact-tile {
+  background: rgba(255, 254, 251, 0.86);
+  border-color: rgba(198, 200, 193, 0.80);
+  color: #141918;
+}
+
+.mob-contact-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(150, 207, 251, 0.12);
+  color: #96cffb;
+}
+
+.canvas-light .mob-contact-tile-icon {
+  background: rgba(14, 122, 93, 0.10);
+  color: #0e7a5d;
+}
+
+/* Hero photo orbit: allow vertical page scroll while capturing horizontal swipes */
+.photo-orbit-stage {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Tappable mobile project thumbnail + Applied-in jump highlight pulse */
+.mob-proj-media-tap {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms ease;
+}
+
+.mob-proj-media-tap:active {
+  transform: scale(0.985);
+}
+
+@keyframes mobJumpPulse {
+  0% { box-shadow: 0 0 0 0 rgba(150, 207, 251, 0.55); }
+  60% { box-shadow: 0 0 0 6px rgba(150, 207, 251, 0.18); }
+  100% { box-shadow: 0 0 0 0 rgba(150, 207, 251, 0); }
+}
+
+@keyframes mobJumpPulseLight {
+  0% { box-shadow: 0 0 0 0 rgba(14, 122, 93, 0.45); }
+  60% { box-shadow: 0 0 0 6px rgba(14, 122, 93, 0.14); }
+  100% { box-shadow: 0 0 0 0 rgba(14, 122, 93, 0); }
+}
+
+.mob-proj-card.is-jump-highlight {
+  border-color: rgba(150, 207, 251, 0.6);
+  animation: mobJumpPulse 1.4s ease-out 0.35s 1;
+}
+
+.canvas-light .mob-proj-card.is-jump-highlight {
+  border-color: rgba(14, 122, 93, 0.55);
+  animation: mobJumpPulseLight 1.4s ease-out 0.35s 1;
+}
+
+/* Mobile About How I Work 2x2 Grid & Full Story Accordion Card */
+.mob-how-work-card {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  min-width: 0;
+}
+
+.canvas-light .mob-how-work-card {
+  background: rgba(255, 254, 251, 0.86);
+  border-color: rgba(198, 200, 193, 0.82);
+  box-shadow: 0 6px 18px -10px rgba(20, 32, 29, 0.10);
+}
+
+.mob-how-work-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(150, 207, 251, 0.10);
+  border: 1px solid rgba(150, 207, 251, 0.18);
+}
+
+.canvas-light .mob-how-work-icon {
+  background: rgba(14, 122, 93, 0.08);
+  border-color: rgba(14, 122, 93, 0.16);
+}
+
+.mob-about-story-wrap {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  overflow: hidden;
+}
+
+.canvas-light .mob-about-story-wrap {
+  background: rgba(255, 254, 251, 0.86);
+  border-color: rgba(198, 200, 193, 0.82);
+  box-shadow: 0 6px 18px -10px rgba(20, 32, 29, 0.12);
+}
+
+.mob-about-story-trigger {
+  padding: 15px 16px;
+}
+
+.mob-about-story-body {
+  padding: 14px 12px 14px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.canvas-light .mob-about-story-body {
+  border-top-color: rgba(198, 200, 193, 0.65);
+}
+
+/* Mobile Footer Quick Navigate Dropdown */
+.mob-footer-nav-wrap,
+.canvas-light .mob-footer-nav-wrap {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(239, 244, 242, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+.mob-footer-nav-trigger {
+  padding: 15px 18px;
+}
+
+.mob-footer-nav-body {
+  padding: 14px 18px 16px 18px;
+  border-top: 1px solid rgba(239, 244, 242, 0.12);
+}
+
+.mob-footer-nav-item {
+  font-size: 13.5px;
+  padding: 3px 0;
+}
+
+.mob-footer-reach-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(239, 244, 242, 0.86);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(239, 244, 242, 0.14);
+  text-decoration: none;
+}
+
+/* Mobile Education Academic Foundation Cards (BRACU + RUMC HSC/SSC + JSC/PSC dropdown) */
+.mob-edu-card {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  overflow: hidden;
+}
+
+.canvas-light .mob-edu-card {
+  background: rgba(255, 254, 251, 0.86);
+  border-color: rgba(198, 200, 193, 0.82);
+  box-shadow: 0 6px 18px -10px rgba(20, 32, 29, 0.10);
+}
+
+.mob-edu-logo-well {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.canvas-light .mob-edu-logo-well {
+  background: rgba(248, 247, 243, 0.95);
+  border-color: rgba(198, 200, 193, 0.78);
+}
+
+.mob-edu-stat-strip {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(150, 207, 251, 0.10);
+  border: 1px solid rgba(150, 207, 251, 0.24);
+}
+
+.canvas-light .mob-edu-stat-strip {
+  background: rgba(14, 122, 93, 0.08);
+  border-color: rgba(14, 122, 93, 0.22);
+}
+
+.mob-edu-distinction-chip {
+  background: rgba(19, 29, 38, 0.86);
+  border: 1px solid rgba(150, 207, 251, 0.26);
+}
+
+.canvas-light .mob-edu-distinction-chip {
+  background: rgba(255, 254, 251, 0.94);
+  border-color: rgba(14, 122, 93, 0.26);
+}
+
+.mob-edu-progress-track {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.canvas-light .mob-edu-progress-track {
+  background: rgba(198, 200, 193, 0.62);
+}
+
+#education .mob-edu-card-acc {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
+}
+
+.canvas-light #education .mob-edu-card-acc {
+  border-top-color: rgba(198, 200, 193, 0.65);
+}
+
+.mob-edu-inner-trigger {
+  padding: 13px 16px;
+}
+
+.mob-edu-inner-body {
+  padding: 0 16px 15px 16px;
+}
+
+.mob-edu-mini-card {
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  min-width: 0;
+}
+
+.canvas-light .mob-edu-mini-card {
+  background: rgba(248, 247, 243, 0.88);
+  border-color: rgba(198, 200, 193, 0.78);
+}
+
+#education .mob-edu-earlier-wrap {
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  overflow: hidden;
+}
+
+.canvas-light #education .mob-edu-earlier-wrap {
+  background: rgba(255, 254, 251, 0.86);
+  border-color: rgba(198, 200, 193, 0.82);
+}
+
+.mob-edu-earlier-trigger {
+  padding: 13px 16px;
+}
+
+.mob-edu-earlier-body {
+  padding: 12px 14px 14px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.canvas-light .mob-edu-earlier-body {
+  border-top-color: rgba(198, 200, 193, 0.65);
 }
 
 @media (prefers-reduced-motion: reduce) {

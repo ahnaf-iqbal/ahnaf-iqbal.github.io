@@ -856,7 +856,7 @@ EXPERIENCE: list[dict] = [
         "logo_dark": "/logos/unilever_dark.png?v=6",
         "period": "JUL 2026 – OCT 2026 · INTERNSHIP",
         "location": "Dhaka · On-site",
-        "short_tab": "Unilever '26",
+        "short_tab": "Unilever",
         "photos": [
             {
                 "src": "/experience/ulip_01_cohort.jpg",
@@ -1418,7 +1418,7 @@ CERTIFICATIONS: list[dict] = [
             "Executive board promotion recognizing leadership of a 20+ member "
             "content team and campus tournament campaigns."
         ),
-        "image": "/highlights/ec_buesc.png",
+        "image": "/highlights/ec_buesc.jpg",
     },
     {
         "category": "leadership",
@@ -1787,6 +1787,7 @@ CONTACT = {
     "reply_note": "Typically replies in 72 hours",
     "form_footer": "Open to local & global opportunities",
     "form_endpoint": "https://formspree.io/f/mwlbqnbw",
+    "cv_url": "/Md_Ahnaf_Iqbal_CV.pdf?v=2",
     "points": [
         {
             "label": "EMAIL",
@@ -1855,6 +1856,11 @@ FOOTER = {
         {
             "label": "Steam",
             "href": "https://steamcommunity.com/id/ahnafsaysheyy/",
+            "external": True,
+        },
+        {
+            "label": "Resume / CV",
+            "href": "/Md_Ahnaf_Iqbal_CV.pdf?v=2",
             "external": True,
         },
     ],

@@ -146,9 +146,13 @@ def _contact_point_row(point: dict, idx: int) -> rx.Component:
     )
 
 
-def _contact_form_card() -> rx.Component:
-    """Render the right-side static-compatible contact form card with leading field icons."""
+def _contact_form_card(id_prefix: str = "", in_sheet: bool = False) -> rx.Component:
+    """Render the static-compatible contact form card with leading field icons."""
     data = CONTACT
+    name_id = f"{id_prefix}contact-name"
+    email_id = f"{id_prefix}contact-email"
+    subject_id = f"{id_prefix}contact-subject"
+    message_id = f"{id_prefix}contact-message"
     return rx.box(
         rx.el.form(
             rx.vstack(
@@ -157,7 +161,7 @@ def _contact_form_card() -> rx.Component:
                     rx.vstack(
                         rx.el.label(
                             "NAME",
-                            html_for="contact-name",
+                            html_for=name_id,
                             class_name="contact-field-label",
                         ),
                         rx.box(
@@ -166,7 +170,7 @@ def _contact_form_card() -> rx.Component:
                                 class_name="contact-input-icon",
                             ),
                             rx.el.input(
-                                id="contact-name",
+                                id=name_id,
                                 name="name",
                                 type="text",
                                 auto_complete="name",
@@ -184,7 +188,7 @@ def _contact_form_card() -> rx.Component:
                     rx.vstack(
                         rx.el.label(
                             "EMAIL",
-                            html_for="contact-email",
+                            html_for=email_id,
                             class_name="contact-field-label",
                         ),
                         rx.box(
@@ -193,7 +197,7 @@ def _contact_form_card() -> rx.Component:
                                 class_name="contact-input-icon",
                             ),
                             rx.el.input(
-                                id="contact-email",
+                                id=email_id,
                                 name="email",
                                 type="email",
                                 auto_complete="email",
@@ -216,7 +220,7 @@ def _contact_form_card() -> rx.Component:
                 rx.vstack(
                     rx.el.label(
                         "SUBJECT",
-                        html_for="contact-subject",
+                        html_for=subject_id,
                         class_name="contact-field-label",
                     ),
                     rx.box(
@@ -225,7 +229,7 @@ def _contact_form_card() -> rx.Component:
                             class_name="contact-input-icon",
                         ),
                         rx.el.input(
-                            id="contact-subject",
+                            id=subject_id,
                             name="subject",
                             type="text",
                             placeholder="Role, collaboration, or project inquiry",
@@ -243,7 +247,7 @@ def _contact_form_card() -> rx.Component:
                 rx.vstack(
                     rx.el.label(
                         "MESSAGE",
-                        html_for="contact-message",
+                        html_for=message_id,
                         class_name="contact-field-label",
                     ),
                     rx.box(
@@ -252,9 +256,9 @@ def _contact_form_card() -> rx.Component:
                             class_name="contact-input-icon contact-textarea-icon",
                         ),
                         rx.el.textarea(
-                            id="contact-message",
+                            id=message_id,
                             name="message",
-                            rows=5,
+                            rows=4 if in_sheet else 5,
                             placeholder="Tell me about the role, problem, or idea...",
                             required=True,
                             class_name="contact-input contact-input-with-icon contact-textarea",
@@ -325,6 +329,281 @@ def _contact_form_card() -> rx.Component:
             light="0 16px 36px -12px rgba(20, 32, 29, 0.12)",
             dark="0 18px 40px -10px rgba(0, 0, 0, 0.45)",
         ),
+    )
+
+
+def _mobile_contact_view() -> rx.Component:
+    """Compact mobile Contact (<768px): keeps headline + subtitle, email copy + Quick Message + 3 tiles."""
+    data = CONTACT
+    cv_url = data.get("cv_url", "").strip()
+
+    cv_tile = (
+        rx.link(
+            rx.box(_contact_icon("file-text"), class_name="mob-contact-tile-icon"),
+            rx.flex(
+                rx.text("CV", font_family=styles.FONT_SANS, font_size="12px", font_weight="600"),
+                rx.icon("arrow-up-right", size=11),
+                align="center",
+                gap="3px",
+            ),
+            href=cv_url,
+            is_external=True,
+            underline="none",
+            class_name="mob-contact-tile btn-press",
+        )
+        if cv_url
+        else rx.el.button(
+            rx.box(_contact_icon("file-down"), class_name="mob-contact-tile-icon"),
+            rx.flex(
+                rx.text("CV", font_family=styles.FONT_SANS, font_size="12px", font_weight="600"),
+                rx.icon("arrow-down", size=11),
+                align="center",
+                gap="3px",
+            ),
+            type="button",
+            class_name="mob-contact-tile btn-press",
+            custom_attrs={
+                "data-mob-msg-open": "1",
+                "data-mob-msg-subject": "CV / Resume Request",
+            },
+        )
+    )
+
+    return rx.vstack(
+        rx.hstack(
+            rx.box(
+                width="8px",
+                height="8px",
+                border_radius=styles.RADIUS_PILL,
+                background=styles.ACCENT,
+                box_shadow=rx.color_mode_cond(
+                    light="0 0 0 6px rgba(14, 122, 93, 0.14)",
+                    dark="0 0 0 6px rgba(150, 207, 251, 0.16)",
+                ),
+            ),
+            rx.text(
+                data["kicker"],
+                font_family=styles.FONT_MONO,
+                font_size="10.5px",
+                font_weight="600",
+                letter_spacing="0.16em",
+                color=styles.ACCENT,
+            ),
+            align="center",
+            spacing="2",
+        ),
+        rx.heading(
+            rx.el.span(data["headline_top"], display="block"),
+            rx.el.span(
+                f"{data['headline_mid']} ",
+                rx.el.span(
+                    rx.el.span(
+                        data["headline_accent"],
+                        class_name="dark-gradient-text",
+                        color=styles.ACCENT,
+                    ),
+                    rx.el.svg(
+                        rx.el.path(
+                            d="M2 7 C52 2, 132 1, 198 6",
+                            fill="none",
+                            stroke="currentColor",
+                            stroke_width="2.4",
+                            stroke_linecap="round",
+                            opacity="0.32",
+                        ),
+                        view_box="0 0 200 10",
+                        preserve_aspect_ratio="none",
+                        width="100%",
+                        height="8",
+                        style={
+                            "position": "absolute",
+                            "left": "0",
+                            "bottom": "-2px",
+                            "pointerEvents": "none",
+                        },
+                    ),
+                    position="relative",
+                    display="inline-block",
+                    font_family=styles.FONT_DISPLAY_SERIF,
+                    font_style="italic",
+                    font_weight="400",
+                    color=styles.ACCENT,
+                    letter_spacing="-0.02em",
+                    padding_bottom="4px",
+                ),
+                display="block",
+            ),
+            as_="h2",
+            font_family=styles.FONT_SANS,
+            font_size="32px",
+            font_weight="700",
+            line_height="1.12",
+            letter_spacing="-0.03em",
+            color=styles.TEXT_PRIMARY,
+        ),
+        rx.text(
+            data["subtitle"],
+            class_name="body-pretty",
+            font_family=styles.FONT_SANS,
+            font_size="13.5px",
+            line_height="1.58",
+            color=styles.TEXT_SECONDARY,
+        ),
+        rx.flex(
+            rx.flex(
+                rx.icon("mail", size=15, color=styles.TEXT_MUTED),
+                rx.text(
+                    PROFILE["email"],
+                    font_family=styles.FONT_SANS,
+                    font_size="13px",
+                    font_weight="500",
+                    color=styles.TEXT_PRIMARY,
+                    white_space="nowrap",
+                    overflow="hidden",
+                    text_overflow="ellipsis",
+                ),
+                align="center",
+                gap="8px",
+                flex="1",
+                min_width="0",
+            ),
+            rx.el.button(
+                rx.icon("copy", size=12),
+                rx.el.span("Copy", custom_attrs={"data-copy-label": "1"}),
+                type="button",
+                class_name="mob-copy-btn btn-press",
+                custom_attrs={"data-copy-email": PROFILE["email"]},
+            ),
+            align="center",
+            justify="between",
+            gap="8px",
+            width="100%",
+            class_name="mob-email-copy-row",
+        ),
+        rx.el.button(
+            rx.text(
+                "Send a Quick Message",
+                font_family=styles.FONT_SANS,
+                font_size="14px",
+                font_weight="600",
+            ),
+            rx.icon("arrow-right", size=15),
+            type="button",
+            class_name="mob-quick-msg-btn btn-press",
+            custom_attrs={"data-mob-msg-open": "1"},
+        ),
+        rx.grid(
+            rx.link(
+                rx.box(_contact_icon("github"), class_name="mob-contact-tile-icon"),
+                rx.flex(
+                    rx.text("GitHub", font_family=styles.FONT_SANS, font_size="12px", font_weight="600"),
+                    rx.icon("arrow-up-right", size=11),
+                    align="center",
+                    gap="3px",
+                ),
+                href=PROFILE["github_url"],
+                is_external=True,
+                underline="none",
+                class_name="mob-contact-tile btn-press",
+            ),
+            rx.link(
+                rx.box(_contact_icon("linkedin"), class_name="mob-contact-tile-icon"),
+                rx.flex(
+                    rx.text("LinkedIn", font_family=styles.FONT_SANS, font_size="12px", font_weight="600"),
+                    rx.icon("arrow-up-right", size=11),
+                    align="center",
+                    gap="3px",
+                ),
+                href=PROFILE["linkedin_url"],
+                is_external=True,
+                underline="none",
+                class_name="mob-contact-tile btn-press",
+            ),
+            cv_tile,
+            columns="3",
+            gap="10px",
+            width="100%",
+            padding_top="2px",
+        ),
+        rx.hstack(
+            rx.icon("clock", size=12, color=styles.TEXT_MUTED),
+            rx.text(
+                data["reply_note"],
+                font_family=styles.FONT_MONO,
+                font_size="10.5px",
+                color=styles.TEXT_MUTED,
+            ),
+            align="center",
+            justify="center",
+            spacing="2",
+            width="100%",
+            padding_top="2px",
+        ),
+        spacing="3",
+        align="start",
+        width="100%",
+        display=rx.breakpoints(initial="flex", md="none"),
+    )
+
+
+def _mobile_quick_message_sheet() -> rx.Component:
+    """Slide-up Quick Message Bottom Sheet housing the full Name/Email/Subject/Message Formspree form."""
+    return rx.box(
+        rx.box(
+            rx.box(class_name="mobile-sheet-handle", custom_attrs={"aria-hidden": "true"}),
+            rx.flex(
+                rx.vstack(
+                    rx.text(
+                        "QUICK MESSAGE",
+                        font_family=styles.FONT_MONO,
+                        font_size="10px",
+                        font_weight="600",
+                        letter_spacing="0.16em",
+                        color=styles.ACCENT,
+                    ),
+                    rx.text(
+                        "Send a message",
+                        font_family=styles.FONT_DISPLAY_SERIF,
+                        font_size="22px",
+                        font_weight="500",
+                        line_height="1.15",
+                        color=styles.TEXT_PRIMARY,
+                    ),
+                    spacing="0",
+                    align="start",
+                ),
+                rx.el.button(
+                    rx.icon("x", size=16),
+                    type="button",
+                    aria_label="Close message form",
+                    class_name="mobile-sheet-close",
+                    custom_attrs={"data-mob-msg-close": "1"},
+                ),
+                justify="between",
+                align="center",
+                width="100%",
+                padding_bottom="12px",
+                border_bottom="1px solid",
+                border_color=styles.BORDER_SUBTLE,
+            ),
+            rx.box(
+                _contact_form_card(id_prefix="mob-", in_sheet=True),
+                width="100%",
+                padding_top="14px",
+                max_height="72vh",
+                overflow_y="auto",
+            ),
+            class_name="mobile-sheet-panel",
+            custom_attrs={"data-sheet-panel": "1"},
+        ),
+        class_name="mobile-sheet-backdrop",
+        custom_attrs={
+            "data-mob-msg-sheet": "1",
+            "role": "dialog",
+            "aria-modal": "true",
+            "aria-label": "Send a quick message",
+            "aria-hidden": "true",
+        },
     )
 
 
@@ -486,6 +765,7 @@ def contact_section() -> rx.Component:
 
     return rx.el.section(
         rx.box(
+            _mobile_contact_view(),
             rx.grid(
                 left_col,
                 _contact_form_card(),
@@ -493,10 +773,11 @@ def contact_section() -> rx.Component:
                 gap=rx.breakpoints(initial="28px", lg="40px"),
                 align_items="center",
                 width="100%",
+                display=rx.breakpoints(initial="none", md="grid"),
             ),
             max_width=styles.MAX_CONTENT_WIDTH,
             margin_x="auto",
-            padding=rx.breakpoints(initial="24px", md="40px"),
+            padding=rx.breakpoints(initial="20px 18px", md="40px"),
             border_radius=styles.RADIUS_CARD,
             background=styles.BG_SURFACE,
             backdrop_filter="blur(18px)",
@@ -512,10 +793,11 @@ def contact_section() -> rx.Component:
             },
             width="100%",
         ),
+        _mobile_quick_message_sheet(),
         id="contact",
         scroll_margin_top="88px",
         width="100%",
-        padding_x=rx.breakpoints(initial="16px", md="24px"),
+        padding_x=rx.breakpoints(initial="14px", md="24px"),
     )
 
 
@@ -687,6 +969,106 @@ def footer() -> rx.Component:
         gap=rx.breakpoints(initial="24px", md="32px"),
         align_items="start",
         width="100%",
+        display=rx.breakpoints(initial="none", md="grid"),
+    )
+
+    section_count = len(data["navigate"])
+    mobile_quick_nav = rx.box(
+        rx.el.button(
+            rx.hstack(
+                rx.text(
+                    "Quick Navigate",
+                    font_family=styles.FONT_SANS,
+                    font_size="14.5px",
+                    font_weight="600",
+                    color="#F8FAFC",
+                ),
+                rx.text(
+                    f"· {section_count} Sections",
+                    font_family=styles.FONT_SANS,
+                    font_size="14px",
+                    font_weight="400",
+                    color="rgba(239, 244, 242, 0.62)",
+                ),
+                align="center",
+                spacing="2",
+            ),
+            rx.box(
+                rx.icon("chevron-down", size=18, color="rgba(239, 244, 242, 0.72)"),
+                class_name="mob-acc-chevron",
+            ),
+            type="button",
+            class_name="mob-acc-trigger mob-footer-nav-trigger",
+            custom_attrs={
+                "data-mob-acc-btn": "1",
+                "aria-expanded": "false",
+            },
+        ),
+        rx.box(
+            rx.vstack(
+                rx.grid(
+                    *[
+                        rx.link(
+                            item["label"],
+                            href=item["href"],
+                            underline="none",
+                            class_name="footer-nav-link mob-footer-nav-item",
+                        )
+                        for item in data["navigate"]
+                    ],
+                    columns="2",
+                    gap="10px 16px",
+                    width="100%",
+                ),
+                rx.box(
+                    width="100%",
+                    height="1px",
+                    background="rgba(239, 244, 242, 0.12)",
+                    margin_y="4px",
+                ),
+                rx.flex(
+                    *[
+                        rx.link(
+                            item["label"],
+                            href=item["href"],
+                            is_external=item["external"],
+                            underline="none",
+                            class_name="mob-footer-reach-pill",
+                        )
+                        for item in data["reach_out"]
+                    ],
+                    wrap="wrap",
+                    gap="8px",
+                    width="100%",
+                ),
+                rx.hstack(
+                    rx.box(
+                        width="7px",
+                        height="7px",
+                        border_radius=styles.RADIUS_PILL,
+                        class_name="footer-status-dot",
+                        flex_shrink="0",
+                    ),
+                    rx.text(
+                        f"{data['status_label']} · {data['location']}",
+                        font_family=styles.FONT_SANS,
+                        font_size="12px",
+                        color="rgba(239, 244, 242, 0.74)",
+                    ),
+                    align="center",
+                    spacing="2",
+                    margin_top="2px",
+                ),
+                spacing="3",
+                align="start",
+                width="100%",
+            ),
+            class_name="mob-acc-body mob-footer-nav-body is-collapsed",
+            custom_attrs={"data-mob-acc-body": "1"},
+        ),
+        class_name="mob-acc-wrap mob-footer-nav-wrap",
+        width="100%",
+        display=rx.breakpoints(initial="block", md="none"),
     )
 
     bottom_bar = rx.flex(
@@ -734,7 +1116,7 @@ def footer() -> rx.Component:
         gap="14px",
         width="100%",
         padding_top="22px",
-        margin_top=rx.breakpoints(initial="40px", md="64px"),
+        margin_top=rx.breakpoints(initial="28px", md="64px"),
         border_top="1px solid rgba(148, 163, 184, 0.12)",
         position="relative",
         z_index="2",
@@ -750,7 +1132,8 @@ def footer() -> rx.Component:
             rx.grid(
                 left_cta,
                 right_directory,
-                gap=rx.breakpoints(initial="36px", lg="48px"),
+                mobile_quick_nav,
+                gap=rx.breakpoints(initial="26px", lg="48px"),
                 align_items="start",
                 class_name="footer-main-grid",
                 width="100%",
@@ -758,7 +1141,7 @@ def footer() -> rx.Component:
             bottom_bar,
             max_width=styles.MAX_CONTENT_WIDTH,
             margin_x="auto",
-            padding=rx.breakpoints(initial="76px 20px 28px 20px", md="96px 24px 32px 24px"),
+            padding=rx.breakpoints(initial="52px 20px 104px 20px", md="96px 24px 32px 24px"),
             position="relative",
             z_index="2",
             width="100%",

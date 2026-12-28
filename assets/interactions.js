@@ -86,9 +86,70 @@
 
       applySlots();
 
-      stage.addEventListener("click", () => {
-        step = (step + 1) % cards.length;
+      let timer = null;
+      const go = (delta) => {
+        step = (step + delta + cards.length) % cards.length;
         applySlots();
+      };
+      const restartTimer = () => {
+        if (prefersReduced) return;
+        if (timer) window.clearInterval(timer);
+        timer = window.setInterval(() => {
+          if (!paused && !document.hidden) go(1);
+        }, 2500);
+      };
+
+      // Native finger-swipe: swipe left = next photo, swipe right = previous photo
+      let touchX = 0;
+      let touchY = 0;
+      let touchActive = false;
+      let suppressClick = false;
+      stage.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          touchActive = true;
+          touchX = e.touches[0].clientX;
+          touchY = e.touches[0].clientY;
+          paused = true;
+        },
+        { passive: true }
+      );
+      stage.addEventListener(
+        "touchend",
+        (e) => {
+          if (!touchActive) return;
+          touchActive = false;
+          paused = false;
+          const t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - touchX;
+          const dy = t.clientY - touchY;
+          if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            suppressClick = true;
+            window.setTimeout(() => {
+              suppressClick = false;
+            }, 400);
+            go(dx < 0 ? 1 : -1);
+            restartTimer();
+          }
+        },
+        { passive: true }
+      );
+      stage.addEventListener(
+        "touchcancel",
+        () => {
+          touchActive = false;
+          paused = false;
+        },
+        { passive: true }
+      );
+
+      // Tap / click advances and resets the auto-rotate timer (no double-jumps)
+      stage.addEventListener("click", () => {
+        if (suppressClick) return;
+        go(1);
+        restartTimer();
       });
 
       if (!prefersReduced) {
@@ -98,12 +159,7 @@
         stage.addEventListener("mouseleave", () => {
           paused = false;
         });
-        setInterval(() => {
-          if (!paused) {
-            step = (step + 1) % cards.length;
-            applySlots();
-          }
-        }, 2500);
+        restartTimer();
       }
     });
   }
@@ -1234,9 +1290,8 @@
     let autoTimer = null;
     let cleanupTimer = null;
 
-    const isMobileViewport = window.innerWidth < 768;
-    const holdMs = isMobileViewport ? 720 : 2740;
-    const fadeMs = isMobileViewport ? 250 : 460;
+    const holdMs = 2740;
+    const fadeMs = 460;
 
     const dismiss = () => {
       if (dismissed) return;
@@ -1473,6 +1528,54 @@
     });
 
     // 6. Collapsible Accordions (Experience, Extracurricular, Education)
+    // 6b. Deep-link jumps: Skills "Applied in" -> exact project card; "Practiced at" -> Experience tab
+    if (!window.__mobJumpBound) {
+      window.__mobJumpBound = true;
+      document.addEventListener("click", (e) => {
+        if (window.innerWidth >= 768) return;
+        const el = e.target && e.target.closest ? e.target : null;
+        if (!el) return;
+
+        const projLink = el.closest("[data-mob-proj-jump]");
+        if (projLink) {
+          const pid = projLink.getAttribute("data-mob-proj-jump");
+          const wrap = document.querySelector('[data-mob-projects="1"]');
+          const track = wrap && wrap.querySelector('[data-mob-proj-track="1"]');
+          const card = wrap && wrap.querySelector(`[data-mob-proj-id="${pid}"]`);
+          if (!wrap || !track || !card) return;
+          e.preventDefault();
+
+          const allChip = wrap.querySelector('[data-mob-proj-filter="all"]');
+          if (allChip && !allChip.classList.contains("is-active")) allChip.click();
+
+          const section = document.getElementById("projects");
+          if (section) {
+            section.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+          }
+
+          window.requestAnimationFrame(() => {
+            const trackRect = track.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+            const left = Math.max(0, track.scrollLeft + (cardRect.left - trackRect.left) - 2);
+            track.scrollTo({ left, behavior: prefersReduced ? "auto" : "smooth" });
+            card.classList.remove("is-jump-highlight");
+            void card.offsetWidth;
+            card.classList.add("is-jump-highlight");
+            window.setTimeout(() => card.classList.remove("is-jump-highlight"), 1700);
+          });
+          return;
+        }
+
+        const expLink = el.closest("[data-mob-exp-tab]");
+        if (expLink) {
+          const tabIdx = expLink.getAttribute("data-mob-exp-tab");
+          const tabBtn = document.querySelector(
+            `[data-mob-tab-group="experience"] [data-mob-tab-btn="${tabIdx}"]`
+          );
+          if (tabBtn) tabBtn.click();
+        }
+      });
+    }
     document.querySelectorAll('[data-mob-acc-btn="1"]').forEach((btn) => {
       if (btn.dataset.mobBound === "1") return;
       btn.dataset.mobBound = "1";
@@ -1549,6 +1652,144 @@
       );
       updatePagination();
     });
+
+    // 7b. Mobile Certifications Vault Horizontal Swipe Carousel + Category Filter
+    document.querySelectorAll('[data-mob-certs="1"]').forEach((wrap) => {
+      if (wrap.dataset.mobBound === "1") return;
+      wrap.dataset.mobBound = "1";
+
+      const filterBtns = Array.from(wrap.querySelectorAll("[data-mob-cert-filter]"));
+      const track = wrap.querySelector('[data-mob-cert-track="1"]');
+      const cards = Array.from(wrap.querySelectorAll("[data-mob-cert-card]"));
+      const counter = wrap.querySelector('[data-mob-cert-counter="1"]');
+      if (!track || !cards.length) return;
+
+      let visibleCards = cards.slice();
+      let scrollRaf = null;
+
+      const updateCounter = () => {
+        scrollRaf = null;
+        const totalVis = visibleCards.length;
+        if (!totalVis || !counter) return;
+        const trackRect = track.getBoundingClientRect();
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        visibleCards.forEach((c, i) => {
+          const dist = Math.abs(c.getBoundingClientRect().left - trackRect.left);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+          }
+        });
+        counter.textContent = `${String(bestIdx + 1).padStart(2, "0")} / ${String(totalVis).padStart(2, "0")}`;
+      };
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-mob-cert-filter") || "all";
+          filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          visibleCards = [];
+          cards.forEach((card) => {
+            const match = cat === "all" || card.getAttribute("data-mob-cert-cat") === cat;
+            card.classList.toggle("is-filtered-out", !match);
+            if (match) visibleCards.push(card);
+          });
+          track.scrollTo({ left: 0, behavior: "instant" });
+          updateCounter();
+        });
+      });
+
+      track.addEventListener(
+        "scroll",
+        () => {
+          if (scrollRaf === null) scrollRaf = window.requestAnimationFrame(updateCounter);
+        },
+        { passive: true }
+      );
+      updateCounter();
+    });
+
+    // 7c. Mobile Beyond Work -> Watch & Play Sub-Filter (All | TV Series | Games | Anime)
+    document.querySelectorAll('[data-mob-wp-wrap="1"]').forEach((wrap) => {
+      if (wrap.dataset.mobBound === "1") return;
+      wrap.dataset.mobBound = "1";
+      const btns = Array.from(wrap.querySelectorAll("[data-mob-wp-filter]"));
+      const cards = Array.from(wrap.querySelectorAll("[data-mob-wp-card]"));
+      const track = wrap.querySelector('[data-mob-wp-track="1"]');
+      if (!btns.length || !cards.length) return;
+
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-mob-wp-filter") || "all";
+          btns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          cards.forEach((c) => {
+            const match = cat === "all" || c.getAttribute("data-mob-wp-card") === cat;
+            c.classList.toggle("is-filtered-out", !match);
+          });
+          if (track) track.scrollTo({ left: 0, behavior: "instant" });
+        });
+      });
+    });
+
+    // 7d. Mobile Contact: Copy Email button + Quick Message Bottom Sheet
+    document.querySelectorAll("[data-copy-email]").forEach((btn) => {
+      if (btn.dataset.mobBound === "1") return;
+      btn.dataset.mobBound = "1";
+      btn.addEventListener("click", async () => {
+        const email = btn.getAttribute("data-copy-email") || "";
+        const label = btn.querySelector('[data-copy-label="1"]');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(email);
+          }
+        } catch (_err) {
+          /* ignore clipboard fallback */
+        }
+        if (label) {
+          label.textContent = "Copied!";
+          window.setTimeout(() => {
+            label.textContent = "Copy";
+          }, 1800);
+        }
+      });
+    });
+
+    const msgSheet = document.querySelector('[data-mob-msg-sheet="1"]');
+    if (msgSheet && msgSheet.dataset.mobBound !== "1") {
+      msgSheet.dataset.mobBound = "1";
+      const closeBtn = msgSheet.querySelector('[data-mob-msg-close="1"]');
+      const nameInput = msgSheet.querySelector("#mob-contact-name");
+      const subjectInput = msgSheet.querySelector("#mob-contact-subject");
+
+      const closeMsg = () => {
+        msgSheet.classList.remove("is-open");
+        msgSheet.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      };
+
+      document.addEventListener("click", (e) => {
+        const trigger = e.target && e.target.closest && e.target.closest('[data-mob-msg-open="1"]');
+        if (!trigger) return;
+        const prefillSubj = trigger.getAttribute("data-mob-msg-subject") || "";
+        if (subjectInput && prefillSubj) {
+          subjectInput.value = prefillSubj;
+        }
+        msgSheet.classList.add("is-open");
+        msgSheet.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        if (nameInput) {
+          window.setTimeout(() => nameInput.focus(), 260);
+        }
+      });
+
+      if (closeBtn) closeBtn.addEventListener("click", closeMsg);
+      msgSheet.addEventListener("click", (e) => {
+        if (e.target === msgSheet) closeMsg();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && msgSheet.classList.contains("is-open")) closeMsg();
+      });
+    }
 
     // 8. Mobile Project Detail Bottom Sheet
     const projSheet = document.querySelector('[data-mob-proj-sheet="1"]');

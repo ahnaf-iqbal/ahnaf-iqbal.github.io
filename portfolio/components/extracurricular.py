@@ -640,6 +640,12 @@ def _mobile_extracurricular_view() -> rx.Component:
             class_name="mob-seg-track mob-seg-scroll",
             width="100%",
         ),
+        rx.el.div(
+            rx.el.span("←", aria_hidden="true"),
+            rx.el.span("TAP TO SWITCH"),
+            rx.el.span("→", aria_hidden="true"),
+            class_name="mob-switch-hint",
+        ),
         rx.box(
             *[_mobile_activity_pane(item, idx) for idx, item in enumerate(EXTRACURRICULAR)],
             width="100%",

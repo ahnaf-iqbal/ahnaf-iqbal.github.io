@@ -3,7 +3,7 @@
 import reflex as rx
 
 from portfolio import styles
-from portfolio.data import MOBILE_DRAWER_SECTIONS, PROFILE
+from portfolio.data import CONTACT, MOBILE_DRAWER_SECTIONS, PROFILE
 
 
 def _dock_link(href: str, icon_name: str, label: str, group: str, active: bool = False) -> rx.Component:
@@ -180,6 +180,17 @@ def mobile_dock() -> rx.Component:
                         font_family=styles.FONT_MONO,
                         font_size="11px",
                         color=styles.TEXT_SECONDARY,
+                    ),
+                    rx.text("·", color=styles.TEXT_MUTED),
+                    rx.link(
+                        "CV",
+                        href=CONTACT["cv_url"],
+                        is_external=True,
+                        underline="none",
+                        font_family=styles.FONT_MONO,
+                        font_size="11px",
+                        font_weight="600",
+                        color=styles.ACCENT,
                     ),
                     align="center",
                     justify="center",

@@ -1631,7 +1631,7 @@ def _mobile_project_card(project: dict, idx: int, total: int) -> rx.Component:
             "Read Case Study",
             type="button",
             class_name="mob-proj-primary-btn btn-press",
-            custom_attrs={"data-case-open": project["id"]},
+            custom_attrs={"data-case-trigger": project["id"]},
         )
         if has_case_study
         else rx.el.button(
@@ -1712,6 +1712,14 @@ def _mobile_project_card(project: dict, idx: int, total: int) -> rx.Component:
             border_color=styles.BORDER_SUBTLE,
             background="#F4EFE6" if is_diagram else "#090E1A",
             padding="6px" if is_diagram else "0",
+            cursor="pointer",
+            class_name="mob-proj-media-tap",
+            custom_attrs={
+                ("data-case-trigger" if has_case_study else "data-mob-proj-open"): project["id"],
+                "role": "button",
+                "tabIndex": "0",
+                "aria-label": f"Open {project['title']} details",
+            },
         ),
         # Index + Category Kicker
         rx.text(
@@ -2016,6 +2024,12 @@ def _mobile_projects_view(total: int) -> rx.Component:
                 ],
                 class_name="mob-filter-bar",
                 width="100%",
+            ),
+            rx.el.div(
+                rx.el.span("←", aria_hidden="true"),
+                rx.el.span("TAP TO SWITCH"),
+                rx.el.span("→", aria_hidden="true"),
+                class_name="mob-switch-hint",
             ),
             # 84vw Horizontal Snap-Carousel (next card peeks in from the right edge)
             rx.box(

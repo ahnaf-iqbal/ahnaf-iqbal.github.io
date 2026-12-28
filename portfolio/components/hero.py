@@ -3,7 +3,7 @@
 import reflex as rx
 
 from portfolio import styles
-from portfolio.data import ABOUT_PHOTOS, PROFILE, ROTATING_PHRASES
+from portfolio.data import ABOUT_PHOTOS, CONTACT, PROFILE, ROTATING_PHRASES
 
 
 def _github_svg() -> rx.Component:
@@ -312,6 +312,31 @@ def _intro_bento_card() -> rx.Component:
                         "border_color": styles.BORDER_STRONG,
                     },
                 ),
+                rx.link(
+                    rx.flex(
+                        rx.icon("file-text", size=15),
+                        rx.text("View CV", font_size="14px", font_weight="500"),
+                        rx.icon("arrow-up-right", size=14),
+                        align="center",
+                        gap="6px",
+                    ),
+                    href=CONTACT["cv_url"],
+                    is_external=True,
+                    class_name="btn-press",
+                    display="inline-flex",
+                    align_items="center",
+                    padding="11px 18px",
+                    border_radius=styles.RADIUS_PILL,
+                    background=styles.BUTTON_SECONDARY_BG,
+                    color=styles.TEXT_PRIMARY,
+                    border="1px solid",
+                    border_color=styles.BUTTON_SECONDARY_BORDER,
+                    text_decoration="none",
+                    _hover={
+                        "background": styles.BUTTON_SECONDARY_HOVER,
+                        "border_color": styles.BORDER_STRONG,
+                    },
+                ),
                 wrap="wrap",
                 align="center",
                 gap="12px",
@@ -364,24 +389,23 @@ def _intro_bento_card() -> rx.Component:
 
 
 def _mobile_hero_card() -> rx.Component:
-    """Compact touch-native mobile Hero (<768px): 16:10 swipeable portraits + 3-col bento KPIs."""
-    total_photos = len(ABOUT_PHOTOS)
-
-    slides = [
+    """Compact touch-native mobile Hero (<768px): 3D photo orbit + rotating headline + 3-col bento KPIs."""
+    total = len(ABOUT_PHOTOS)
+    orbit_cards = [
         rx.box(
             rx.image(
                 src=photo["src"],
-                alt=f"Md. Ahnaf Iqbal — {photo['title']}",
-                loading="eager" if idx < 2 else "lazy",
-                width="100%",
-                height="100%",
-                object_fit="cover",
-                display="block",
+                alt=f"Md. Ahnaf Iqbal — {photo['title']} ({photo['caption']})",
+                loading="eager" if idx < 3 else "lazy",
                 style={
                     "objectPosition": photo["object_position"],
+                    "transform": f"scale({photo['scale']})",
+                    "transformOrigin": photo["transform_origin"],
                 },
             ),
-            class_name="mobile-hero-slide",
+            class_name="photo-orbit-card",
+            data_slot=_initial_slot(idx, total),
+            data_title=photo["title"],
         )
         for idx, photo in enumerate(ABOUT_PHOTOS)
     ]
@@ -427,147 +451,193 @@ def _mobile_hero_card() -> rx.Component:
     ]
 
     return rx.vstack(
-        # 16:10 swipeable 8-photo portrait card with overlaid status badge & counter
-        rx.box(
+        # Compact 3D rotating photo swapping orbit (same mechanic as desktop!)
+        rx.flex(
             rx.box(
-                *slides,
-                class_name="mobile-hero-track",
-                custom_attrs={"data-mobile-hero-track": "1"},
+                *orbit_cards,
+                class_name="photo-orbit-stage mobile-orbit-stage",
+                data_photo_orbit="1",
+                role="region",
+                aria_label="Interactive 3D rotating portrait gallery",
+                title="Tap to cycle photos",
             ),
-            # Top-left status badge overlaid inside the frame
+            align="center",
+            justify="center",
+            width="100%",
+        ),
+        # Compact glass card containing status kicker, animated rotating headline, CTAs & 3-col KPIs
+        rx.vstack(
             rx.flex(
                 rx.box(
-                    width="6px",
-                    height="6px",
+                    width="7px",
+                    height="7px",
                     border_radius=styles.RADIUS_PILL,
-                    background="#34D399",
-                    box_shadow="0 0 8px rgba(52, 211, 153, 0.75)",
+                    background=styles.ACCENT_GRADIENT,
                     flex_shrink="0",
                 ),
                 rx.text(
-                    "OPEN TO AI, DATA & R&D",
+                    "DHAKA, BD · OPEN TO AI, DATA & R&D",
                     font_family=styles.FONT_MONO,
-                    font_size="9.5px",
+                    font_size="10px",
+                    font_weight="500",
+                    letter_spacing="0.06em",
+                    color=styles.TEXT_SECONDARY,
+                ),
+                align="center",
+                gap="7px",
+            ),
+            rx.heading(
+                rx.el.span(
+                    rx.text(
+                        "Hi, I'm ",
+                        as_="span",
+                        color=styles.TEXT_SECONDARY,
+                        font_weight="500",
+                    ),
+                    rx.text(
+                        "Ahnaf Iqbal",
+                        as_="span",
+                        color=styles.TEXT_PRIMARY,
+                        font_weight="700",
+                    ),
+                    rx.text(
+                        ", building",
+                        as_="span",
+                        color=styles.TEXT_SECONDARY,
+                        font_weight="500",
+                    ),
+                    display="block",
+                ),
+                _rotating_phrase_slot(),
+                rx.el.span(
+                    "designed to solve",
+                    display="block",
+                    color=styles.TEXT_SECONDARY,
+                    font_weight="500",
+                ),
+                rx.el.span(
+                    "real-world problems.",
+                    class_name="mono-accent",
+                ),
+                as_="h1",
+                class_name="heading-balance",
+                font_family=styles.FONT_SANS,
+                font_size="23px",
+                line_height="1.2",
+                letter_spacing="-0.025em",
+                width="100%",
+            ),
+            rx.text(
+                "Focused on turning ",
+                rx.text(
+                    "technical innovation into commercial value",
+                    as_="span",
                     font_weight="600",
-                    letter_spacing="0.08em",
-                    color="#F8FAFC",
+                    color=styles.TEXT_PRIMARY,
+                ),
+                ". As a BRAC University CSE graduate (Highest Distinction) and former "
+                "R&D intern at Unilever, I build integrated software, intelligent "
+                "systems, and connected hardware around real business needs to automate "
+                "bottlenecks and optimize operational workflows.",
+                class_name="body-pretty",
+                font_family=styles.FONT_SANS,
+                font_size="13.5px",
+                font_weight="400",
+                line_height="1.58",
+                color=styles.TEXT_SECONDARY,
+                width="100%",
+            ),
+            # Compact 2-button CTA Row
+            rx.flex(
+                rx.link(
+                    rx.flex(
+                        rx.text("Explore Projects", font_size="13px", font_weight="600"),
+                        rx.icon("arrow-up-right", size=14),
+                        align="center",
+                        gap="6px",
+                    ),
+                    href="#projects",
+                    class_name="btn-press hero-primary-cta",
+                    display="inline-flex",
+                    align_items="center",
+                    justify_content="center",
+                    flex="1",
+                    padding="10px 14px",
+                    border_radius=styles.RADIUS_PILL,
+                    background=styles.ACCENT_SOLID_BG,
+                    color=styles.ACCENT_SOLID_TEXT,
+                    text_decoration="none",
+                    white_space="nowrap",
+                ),
+                rx.link(
+                    "About Me",
+                    href="#about",
+                    class_name="btn-press",
+                    display="inline-flex",
+                    align_items="center",
+                    justify_content="center",
+                    padding="10px 13px",
+                    border_radius=styles.RADIUS_PILL,
+                    background=styles.BUTTON_SECONDARY_BG,
+                    color=styles.TEXT_PRIMARY,
+                    border="1px solid",
+                    border_color=styles.BUTTON_SECONDARY_BORDER,
+                    font_size="12.5px",
+                    font_weight="500",
+                    text_decoration="none",
+                    white_space="nowrap",
+                ),
+                rx.link(
+                    rx.flex(
+                        rx.text("CV", font_size="12.5px", font_weight="600"),
+                        rx.icon("arrow-up-right", size=12),
+                        align="center",
+                        gap="3px",
+                    ),
+                    href=CONTACT["cv_url"],
+                    is_external=True,
+                    class_name="btn-press",
+                    display="inline-flex",
+                    align_items="center",
+                    justify_content="center",
+                    padding="10px 13px",
+                    border_radius=styles.RADIUS_PILL,
+                    background=styles.BUTTON_SECONDARY_BG,
+                    color=styles.TEXT_PRIMARY,
+                    border="1px solid",
+                    border_color=styles.BUTTON_SECONDARY_BORDER,
+                    text_decoration="none",
                     white_space="nowrap",
                 ),
                 align="center",
-                gap="6px",
-                class_name="mobile-hero-overlay-badge",
+                gap="8px",
+                width="100%",
+                padding_top="2px",
             ),
-            # Bottom-right live slide counter (1 / 8)
-            rx.box(
-                rx.text(
-                    f"1 / {total_photos}",
-                    font_family=styles.FONT_MONO,
-                    font_size="10px",
-                    font_weight="600",
-                    color="#F8FAFC",
-                    custom_attrs={"data-mobile-hero-counter": "1"},
-                ),
-                class_name="mobile-hero-counter-pill",
+            # 3-Column Horizontal Bento KPI Row (tap any tile for full explanation)
+            rx.grid(
+                *kpi_cells,
+                columns="3",
+                gap="8px",
+                width="100%",
+                padding_top="2px",
             ),
-            position="relative",
-            width="100%",
-            aspect_ratio="16 / 10",
-            border_radius="18px",
-            overflow="hidden",
-            border="1px solid",
-            border_color=styles.BORDER_SUBTLE,
-            background="#0D1614",
-        ),
-        # Compact Headline + Inline Rotating Tagline
-        rx.vstack(
-            rx.heading(
-                "Hi, I'm Ahnaf Iqbal",
-                as_="h1",
-                font_family=styles.FONT_SANS,
-                font_size="28px",
-                font_weight="700",
-                line_height="1.12",
-                letter_spacing="-0.03em",
-                color=styles.TEXT_PRIMARY,
-            ),
-            rx.text(
-                "Building ",
-                rx.el.span(
-                    "vision AI, full-stack & smart IoT systems",
-                    style={"color": styles.ACCENT, "fontWeight": "600"},
-                ),
-                " designed to solve real-world problems.",
-                font_family=styles.FONT_SANS,
-                font_size="14px",
-                line_height="1.5",
-                color=styles.TEXT_SECONDARY,
-            ),
-            spacing="2",
+            spacing="3",
             align="start",
             width="100%",
+            padding="18px 16px",
+            border_radius=styles.RADIUS_CARD,
+            background=styles.BG_SURFACE,
+            backdrop_filter="blur(18px)",
+            border="1px solid",
+            border_color=styles.BORDER_SURFACE,
+            box_shadow=styles.SHADOW_CARD,
+            class_name="glass-panel",
         ),
-        # Compact 2-button CTA Row + tiny social row
-        rx.flex(
-            rx.link(
-                rx.flex(
-                    rx.text("Explore Projects", font_size="13.5px", font_weight="600"),
-                    rx.icon("arrow-up-right", size=14),
-                    align="center",
-                    gap="6px",
-                ),
-                href="#projects",
-                class_name="btn-press hero-primary-cta",
-                display="inline-flex",
-                align_items="center",
-                justify_content="center",
-                flex="1",
-                padding="10px 16px",
-                border_radius=styles.RADIUS_PILL,
-                background=styles.ACCENT_SOLID_BG,
-                color=styles.ACCENT_SOLID_TEXT,
-                text_decoration="none",
-                white_space="nowrap",
-            ),
-            rx.link(
-                "About Me",
-                href="#about",
-                class_name="btn-press",
-                display="inline-flex",
-                align_items="center",
-                justify_content="center",
-                padding="10px 18px",
-                border_radius=styles.RADIUS_PILL,
-                background=styles.BUTTON_SECONDARY_BG,
-                color=styles.TEXT_PRIMARY,
-                border="1px solid",
-                border_color=styles.BUTTON_SECONDARY_BORDER,
-                font_size="13.5px",
-                font_weight="500",
-                text_decoration="none",
-                white_space="nowrap",
-            ),
-            align="center",
-            gap="10px",
-            width="100%",
-        ),
-        # 3-Column Horizontal Bento KPI Row (tap any tile for full explanation)
-        rx.grid(
-            *kpi_cells,
-            columns="3",
-            gap="8px",
-            width="100%",
-        ),
-        spacing="4",
-        align="start",
+        spacing="3",
+        align="center",
         width="100%",
-        padding="16px",
-        border_radius=styles.RADIUS_CARD,
-        background=styles.BG_SURFACE,
-        backdrop_filter="blur(18px)",
-        border="1px solid",
-        border_color=styles.BORDER_SURFACE,
-        box_shadow=styles.SHADOW_CARD,
-        class_name="glass-panel mobile-hero-card",
+        class_name="mobile-hero-card",
         display=rx.breakpoints(initial="flex", md="none"),
     )
 
