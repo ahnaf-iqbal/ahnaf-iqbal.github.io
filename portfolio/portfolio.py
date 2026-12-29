@@ -55,7 +55,7 @@ def index() -> rx.Component:
         footer(),
         mobile_dock(),
         rx.script(src="/interactions.js?v=28"),
-        rx.script(src="/project_demos.js?v=27"),
+        rx.script(src="/project_demos.js?v=28"),
         class_name=rx.color_mode_cond(light="canvas-light", dark="canvas-dark"),
         min_height="100vh",
         width="100%",

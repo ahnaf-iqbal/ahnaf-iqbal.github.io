@@ -4,10 +4,11 @@
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function setupHiDPI(canvas) {
+    const isMobile = canvas.dataset.demoMobile === "1";
     const rect = canvas.getBoundingClientRect();
-    const w = Math.max(300, Math.floor(rect.width || 520));
-    const h = Math.max(260, Math.floor(rect.height || 360));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = isMobile ? 520 : Math.max(300, Math.floor(rect.width || 520));
+    const h = isMobile ? 340 : Math.max(260, Math.floor(rect.height || 360));
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 2 : 2.5);
     const pw = Math.floor(w * dpr);
     const ph = Math.floor(h * dpr);
     if (canvas.width !== pw || canvas.height !== ph) {

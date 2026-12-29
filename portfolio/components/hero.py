@@ -192,25 +192,6 @@ def _intro_bento_card() -> rx.Component:
     """Right Bento Card: Hi, I'm Ahnaf Iqbal + changing text + CTAs + proof stats."""
     return rx.vstack(
         rx.vstack(
-            rx.flex(
-                rx.box(
-                    width="8px",
-                    height="8px",
-                    border_radius=styles.RADIUS_PILL,
-                    background=styles.ACCENT_GRADIENT,
-                    flex_shrink="0",
-                ),
-                rx.text(
-                    PROFILE["kicker"],
-                    font_family=styles.FONT_MONO,
-                    font_size="12px",
-                    font_weight="500",
-                    letter_spacing="0.06em",
-                    color=styles.TEXT_SECONDARY,
-                ),
-                align="center",
-                gap="8px",
-            ),
             rx.heading(
                 rx.el.span(
                     rx.text(
@@ -465,27 +446,8 @@ def _mobile_hero_card() -> rx.Component:
             justify="center",
             width="100%",
         ),
-        # Compact glass card containing status kicker, animated rotating headline, CTAs & 3-col KPIs
+        # Compact glass card containing animated rotating headline, bio, CTAs & 3-col KPIs
         rx.vstack(
-            rx.flex(
-                rx.box(
-                    width="7px",
-                    height="7px",
-                    border_radius=styles.RADIUS_PILL,
-                    background=styles.ACCENT_GRADIENT,
-                    flex_shrink="0",
-                ),
-                rx.text(
-                    "DHAKA, BD · OPEN TO AI, DATA & R&D",
-                    font_family=styles.FONT_MONO,
-                    font_size="10px",
-                    font_weight="500",
-                    letter_spacing="0.06em",
-                    color=styles.TEXT_SECONDARY,
-                ),
-                align="center",
-                gap="7px",
-            ),
             rx.heading(
                 rx.el.span(
                     rx.text(

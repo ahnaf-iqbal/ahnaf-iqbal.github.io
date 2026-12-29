@@ -403,7 +403,7 @@ def _activity_card(item: dict, idx: int, is_last: bool) -> rx.Component:
 
 
 def _mobile_activity_pane(item: dict, idx: int) -> rx.Component:
-    """Render one synced mobile Extracurricular role card with swipeable photos & collapsible bullets."""
+    """Render one synced mobile Extracurricular role card: role info first, swipeable photo strip at bottom."""
     photos = item["photos"]
     total_photos = len(photos)
     bullet_count = len(item["bullets"])
@@ -412,66 +412,69 @@ def _mobile_activity_pane(item: dict, idx: int) -> rx.Component:
         light=item["logo"],
         dark=item.get("logo_dark", item["logo"]),
     )
+    loc_chip = item.get("location", "").strip()
+
+    photo_strip = rx.box(
+        rx.box(
+            *[
+                rx.box(
+                    rx.image(
+                        src=p["src"],
+                        alt=p["title"],
+                        width="100%",
+                        height="100%",
+                        object_fit="cover",
+                        display="block",
+                        loading="lazy" if idx > 0 or p_idx > 0 else "eager",
+                        custom_attrs={
+                            "data-cert-trigger": "1",
+                            "data-cert-src": p["src"],
+                            "data-cert-title": p["title"],
+                            "data-cert-issuer": p["caption"],
+                        },
+                    ),
+                    class_name="mob-photo-slide",
+                    custom_attrs={
+                        "data-slide-short": p["title"].split("—")[0].strip(),
+                    },
+                )
+                for p_idx, p in enumerate(photos)
+            ],
+            class_name="mob-photo-track",
+            custom_attrs={"data-mob-photo-track": "1"},
+        ),
+        rx.box(
+            rx.text(
+                f"1 / {total_photos} · {first_short}",
+                font_family=styles.FONT_MONO,
+                font_size="10px",
+                font_weight="600",
+                color="#F8FAFC",
+                white_space="nowrap",
+                overflow="hidden",
+                text_overflow="ellipsis",
+                max_width="250px",
+                custom_attrs={"data-mob-photo-label": "1"},
+            ),
+            class_name="mob-photo-counter-pill",
+        ),
+        position="relative",
+        width="100%",
+        aspect_ratio="16 / 10",
+        border_radius="14px",
+        overflow="hidden",
+        border="1px solid",
+        border_color=styles.BORDER_SUBTLE,
+        background="#090E1A",
+        margin_top="2px",
+    )
 
     return rx.vstack(
-        rx.box(
-            rx.box(
-                *[
-                    rx.box(
-                        rx.image(
-                            src=p["src"],
-                            alt=p["title"],
-                            width="100%",
-                            height="100%",
-                            object_fit="cover",
-                            display="block",
-                            loading="lazy" if idx > 0 or p_idx > 0 else "eager",
-                            custom_attrs={
-                                "data-cert-trigger": "1",
-                                "data-cert-src": p["src"],
-                                "data-cert-title": p["title"],
-                                "data-cert-issuer": p["caption"],
-                            },
-                        ),
-                        class_name="mob-photo-slide",
-                        custom_attrs={
-                            "data-slide-short": p["title"].split("—")[0].strip(),
-                        },
-                    )
-                    for p_idx, p in enumerate(photos)
-                ],
-                class_name="mob-photo-track",
-                custom_attrs={"data-mob-photo-track": "1"},
-            ),
-            rx.box(
-                rx.text(
-                    f"1 / {total_photos} · {first_short}",
-                    font_family=styles.FONT_MONO,
-                    font_size="10px",
-                    font_weight="600",
-                    color="#F8FAFC",
-                    white_space="nowrap",
-                    overflow="hidden",
-                    text_overflow="ellipsis",
-                    max_width="250px",
-                    custom_attrs={"data-mob-photo-label": "1"},
-                ),
-                class_name="mob-photo-counter-pill",
-            ),
-            position="relative",
-            width="100%",
-            aspect_ratio="16 / 10",
-            border_radius="14px",
-            overflow="hidden",
-            border="1px solid",
-            border_color=styles.BORDER_SUBTLE,
-            background="#090E1A",
-        ),
         rx.flex(
             rx.image(
                 src=logo_src,
                 alt=f"{item['organization']} logo",
-                height="32px",
+                height="34px",
                 width="auto",
                 max_width=item.get("logo_max_width", "44px"),
                 object_fit="contain",
@@ -494,13 +497,32 @@ def _mobile_activity_pane(item: dict, idx: int) -> rx.Component:
                     font_size="12px",
                     color=styles.TEXT_SECONDARY,
                 ),
+                (
+                    rx.box(
+                        rx.text(
+                            loc_chip,
+                            font_family=styles.FONT_SANS,
+                            font_size="11px",
+                            font_weight="500",
+                            color=styles.TEXT_SECONDARY,
+                        ),
+                        padding="2px 9px",
+                        border_radius="8px",
+                        background=styles.BG_SURFACE,
+                        border="1px solid",
+                        border_color=styles.BORDER_SUBTLE,
+                        margin_top="4px",
+                    )
+                    if loc_chip
+                    else rx.fragment()
+                ),
                 spacing="0",
                 align="start",
                 flex="1",
                 min_width="0",
             ),
-            align="center",
-            gap="10px",
+            align="start",
+            gap="12px",
             width="100%",
         ),
         rx.flex(
@@ -587,10 +609,11 @@ def _mobile_activity_pane(item: dict, idx: int) -> rx.Component:
             gap="6px",
             width="100%",
         ),
+        photo_strip,
         spacing="3",
         align="start",
         width="100%",
-        padding="14px",
+        padding="16px",
         border_radius="18px",
         background=styles.BG_SURFACE_INNER,
         border="1px solid",

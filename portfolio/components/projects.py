@@ -1602,22 +1602,170 @@ def _mobile_filter_key(project: dict) -> str:
 
 
 def _mobile_preview_info(project: dict) -> tuple[str, bool, str]:
-    """Return (image_src, is_light_diagram, badge_text) for the mobile swipe card."""
-    if project.get("demo_poster"):
-        return project["demo_poster"], False, "AI VIDEO DEMO"
+    """Return (fallback_image_src, is_light_diagram, badge_text) for the mobile swipe card & sheet."""
+    if project.get("demo_video"):
+        return project.get("demo_poster", ""), False, "LIVE VIDEO DEMO"
     if project.get("apparatus_compare"):
-        return project["apparatus_compare"]["local_src"], False, "LOCAL HARDWARE"
+        return project["apparatus_compare"]["local_src"], False, "LIVE HARDWARE"
     if project.get("live_walkthrough"):
         return project["live_walkthrough"]["slides"][0]["src"], False, "LIVE WEB APP"
     if project.get("shelf_scanner"):
-        return project["shelf_scanner"]["slides"][0]["src"], False, "FIELD AUDIT"
-    if project.get("animated_svg"):
-        return project["animated_svg"], True, "R&D CASE STUDY"
-    return project.get("thumbnail", ""), False, "LIVE PREVIEW"
+        return project["shelf_scanner"]["slides"][0]["src"], False, "LIVE FIELD AUDIT"
+    if project.get("animated_svg") and not project.get("use_canvas_demo"):
+        return project["animated_svg"], True, "LIVE DIAGRAM"
+    return project.get("thumbnail", ""), False, "LIVE DEMO"
+
+
+def _mobile_live_stage(project: dict, idx: int) -> rx.Component:
+    """Render the live animated project preview (canvas, video, scanner, mist, or SVG) for mobile."""
+    if project.get("demo_video"):
+        return rx.el.video(
+            src=project["demo_video"],
+            poster=project.get("demo_poster", ""),
+            auto_play=True,
+            loop=True,
+            muted=True,
+            plays_inline=True,
+            preload="metadata",
+            custom_attrs={"data-demo-video": "1"},
+            style={
+                "width": "100%",
+                "height": "100%",
+                "objectFit": "cover",
+                "display": "block",
+                "pointerEvents": "none",
+            },
+        )
+
+    if project.get("apparatus_compare"):
+        cfg = project["apparatus_compare"]
+        return rx.box(
+            rx.image(
+                src=cfg["local_src"],
+                alt=cfg["local_title"],
+                width="100%",
+                height="100%",
+                object_fit="cover",
+                display="block",
+                loading="lazy",
+            ),
+            rx.box(
+                rx.html(_SCENT_MIST_SVG),
+                position="absolute",
+                left="10%",
+                top="0%",
+                pointer_events="none",
+                z_index="2",
+            ),
+            rx.box(class_name="apparatus-pin-dot", style={"left": "28%", "top": "30%"}),
+            rx.box(class_name="apparatus-pin-dot", style={"left": "68%", "top": "52%"}),
+            rx.box(class_name="apparatus-pin-dot", style={"left": "44%", "top": "74%"}),
+            position="relative",
+            width="100%",
+            height="100%",
+            pointer_events="none",
+        )
+
+    if project.get("live_walkthrough"):
+        slides = project["live_walkthrough"]["slides"]
+        return rx.box(
+            *[
+                rx.box(
+                    rx.image(
+                        src=s["src"],
+                        alt=s["title"],
+                        width="100%",
+                        height="100%",
+                        object_fit="cover",
+                        display="block",
+                        loading="lazy",
+                    ),
+                    class_name="mob-live-slide is-active" if s_idx == 0 else "mob-live-slide",
+                    custom_attrs={"data-shelf-slide": str(s_idx)},
+                )
+                for s_idx, s in enumerate(slides)
+            ],
+            rx.box(
+                *[
+                    rx.el.span(
+                        class_name="mob-live-dot is-active" if s_idx == 0 else "mob-live-dot",
+                        custom_attrs={"data-shelf-tab": str(s_idx)},
+                    )
+                    for s_idx in range(len(slides))
+                ],
+                class_name="mob-live-dots",
+            ),
+            position="relative",
+            width="100%",
+            height="100%",
+            pointer_events="none",
+            custom_attrs={"data-shelf-scanner": "1"},
+        )
+
+    if project.get("shelf_scanner"):
+        slides = project["shelf_scanner"]["slides"]
+        return rx.box(
+            *[
+                rx.box(
+                    rx.image(
+                        src=s["src"],
+                        alt=s["title"],
+                        width="100%",
+                        height="100%",
+                        object_fit="cover",
+                        display="block",
+                        loading="lazy",
+                    ),
+                    rx.box(class_name="shelf-scan-beam"),
+                    class_name="mob-live-slide is-active" if s_idx == 0 else "mob-live-slide",
+                    custom_attrs={"data-shelf-slide": str(s_idx)},
+                )
+                for s_idx, s in enumerate(slides)
+            ],
+            rx.box(
+                *[
+                    rx.el.span(
+                        class_name="mob-live-dot is-active" if s_idx == 0 else "mob-live-dot",
+                        custom_attrs={"data-shelf-tab": str(s_idx)},
+                    )
+                    for s_idx in range(len(slides))
+                ],
+                class_name="mob-live-dots",
+            ),
+            position="relative",
+            width="100%",
+            height="100%",
+            pointer_events="none",
+            custom_attrs={"data-shelf-scanner": "1"},
+        )
+
+    if project.get("animated_svg") and not project.get("use_canvas_demo"):
+        return rx.image(
+            src=project["animated_svg"],
+            alt=f"{project['title']} live animated diagram",
+            width="100%",
+            height="100%",
+            object_fit="contain",
+            display="block",
+            loading="lazy",
+        )
+
+    return rx.el.canvas(
+        custom_attrs={
+            "data-demo-canvas": project["id"],
+            "data-demo-mobile": "1",
+        },
+        style={
+            "width": "100%",
+            "height": "100%",
+            "display": "block",
+            "pointerEvents": "none",
+        },
+    )
 
 
 def _mobile_project_card(project: dict, idx: int, total: int) -> rx.Component:
-    """Render one crisp 84%-width swipeable project card for mobile (<768px)."""
+    """Render one crisp 84%-width swipeable project card with live demo for mobile (<768px)."""
     filter_key = _mobile_filter_key(project)
     preview_src, is_diagram, badge_label = _mobile_preview_info(project)
     has_case_study = bool(project.get("case_study"))
@@ -1670,17 +1818,9 @@ def _mobile_project_card(project: dict, idx: int, total: int) -> rx.Component:
     )
 
     return rx.vstack(
-        # 16:10 Visual preview with overlaid LIVE PREVIEW pill
+        # Live animated stage (canvas / video / scanner / mist / SVG) — non-blocking so swiping stays smooth
         rx.box(
-            rx.image(
-                src=preview_src,
-                alt=f"{project['title']} preview",
-                width="100%",
-                height="100%",
-                object_fit="contain" if is_diagram else "cover",
-                display="block",
-                loading="eager" if idx < 2 else "lazy",
-            ),
+            _mobile_live_stage(project, idx),
             rx.flex(
                 rx.box(
                     width="6px",
@@ -1705,12 +1845,12 @@ def _mobile_project_card(project: dict, idx: int, total: int) -> rx.Component:
             ),
             position="relative",
             width="100%",
-            aspect_ratio="16 / 10",
+            aspect_ratio="520 / 340",
             border_radius="14px",
             overflow="hidden",
             border="1px solid",
             border_color=styles.BORDER_SUBTLE,
-            background="#F4EFE6" if is_diagram else "#090E1A",
+            background="#F4EFE6" if is_diagram else "#080C16",
             padding="6px" if is_diagram else "0",
             cursor="pointer",
             class_name="mob-proj-media-tap",
